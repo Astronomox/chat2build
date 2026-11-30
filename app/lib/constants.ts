@@ -8,6 +8,14 @@ export const WHATSAPP_COMMUNITY_URL =
 
 export const WHATSAPP_GROUP_URL = WHATSAPP_COMMUNITY_URL
 
+// Bootcamp pricing (one-time fee, paid via Bachs)
+export const BOOTCAMP_PRICE_NGN = 30000
+export const BOOTCAMP_PRICE_LABEL = '₦30,000'
+
+// Mobile app store links (set in env). App Store shows "Coming soon" until set.
+export const PLAY_STORE_URL = process.env.NEXT_PUBLIC_PLAY_STORE_URL || ''
+export const APP_STORE_URL = process.env.NEXT_PUBLIC_APP_STORE_URL || ''
+
 // Virtual Assistant support phone number
 export const ASSISTANT_PHONE = '09139249580'
 export const ASSISTANT_DIGITS = '2349139249580'

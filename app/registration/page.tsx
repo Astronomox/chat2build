@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { WhatsAppSupport } from '../components/WhatsApp'
 import {
   ASSISTANT_PHONE,
+  BOOTCAMP_PRICE_LABEL,
   extractSourceFromParams,
   normalizeSource,
 } from '../lib/constants'
@@ -16,9 +17,10 @@ const perks = [
   'Build real web apps with modern AI tools & agents',
   'Step-by-step web app deployment and setting up your S.E.O',
   'Direct 1-on-1 code debugging & 24/7 technical tutor support',
+  'Live classes and recorded videos on the Chat2Build mobile app',
   'Access to private student builder community & official WhatsApp group',
   'Lifetime access to recorded classes and curriculum updates',
-  '100% Free enrollment — zero hidden charges',
+  'One-time payment of ₦30,000, no recurring charges',
 ]
 
 function RegistrationContent() {
@@ -98,7 +100,7 @@ function RegistrationContent() {
         (campaignSource && campaignSource !== 'direct' ? campaignSource : null) ||
         'direct'
 
-      // 2. Call backend to complete free registration & persist in Firebase Firestore
+      // 2. Create Bachs checkout session. Registration is saved only after payment is verified.
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -148,7 +150,7 @@ function RegistrationContent() {
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold text-emerald-700">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              100% Free Registration
+              Secure Checkout via Bachs
             </span>
             <button
               type="button"
@@ -172,7 +174,7 @@ function RegistrationContent() {
               Register for Chat2Build Bootcamp
             </h1>
             <p className="mt-2 text-[13px] sm:text-[15px] text-muted max-w-2xl">
-              Fill in your details below to secure your seat. You will immediately receive access to join the student WhatsApp community.
+              Fill in your details below to secure your seat. After payment you will be added to the student WhatsApp community.
             </p>
           </div>
 
@@ -188,8 +190,8 @@ function RegistrationContent() {
                     <h2 className="text-[20px] font-bold text-ink mt-0.5">Comprehensive Immersion</h2>
                   </div>
                   <div className="text-right">
-                    <p className="text-[26px] font-black tracking-tight text-[#090BC2]">100% Free</p>
-                    <p className="text-[10px] text-muted">no payment required</p>
+                    <p className="text-[26px] font-black tracking-tight text-[#090BC2]">{BOOTCAMP_PRICE_LABEL}</p>
+                    <p className="text-[10px] text-muted">one-time payment</p>
                   </div>
                 </div>
 
@@ -222,7 +224,7 @@ function RegistrationContent() {
                       <p className="text-[11px] text-muted mt-0.5">Please provide your contact details.</p>
                     </div>
                     <span className="rounded-md bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700 border border-emerald-200">
-                      Free Registration
+                      Pay {BOOTCAMP_PRICE_LABEL}
                     </span>
                   </div>
 
@@ -308,11 +310,11 @@ function RegistrationContent() {
                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                               </svg>
-                              <span>Registering your seat...</span>
+                              <span>Redirecting to payment...</span>
                             </>
                           ) : (
                             <>
-                              <span>Complete Free Registration →</span>
+                              <span>Continue to Payment →</span>
                             </>
                           )}
                         </button>

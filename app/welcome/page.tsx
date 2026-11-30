@@ -8,6 +8,7 @@ import {
   WHATSAPP_GROUP_URL,
   ASSISTANT_PHONE,
   ASSISTANT_DIGITS,
+  BOOTCAMP_PRICE_LABEL,
 } from '../lib/constants'
 
 function WelcomeContent() {
@@ -17,6 +18,8 @@ function WelcomeContent() {
   const [studentName, setStudentName] = useState('')
   const [studentEmail, setStudentEmail] = useState('')
   const [studentPhone, setStudentPhone] = useState('')
+  const [checkoutId, setCheckoutId] = useState('')
+  const [status, setStatus] = useState<'verifying' | 'verified' | 'pending'>('verifying')
 
   useEffect(() => {
     // Read from query parameters or session storage
@@ -35,10 +38,42 @@ function WelcomeContent() {
     setStudentName(resolvedName)
     setStudentEmail(resolvedEmail)
     setStudentPhone(resolvedPhone)
+
+    // Server-side Bachs payment confirmation. Group link is only shown after this passes.
+    const paramCheckout = searchParams.get('checkout_id') || searchParams.get('reference') || ''
+    setCheckoutId(paramCheckout)
+    if (!paramCheckout) {
+      setStatus('pending')
+      return
+    }
+    fetch('/api/checkout/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        checkout_id: paramCheckout,
+        studentData: { name: resolvedName, email: resolvedEmail, phone: resolvedPhone },
+      }),
+    })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}))
+        if (data.verified) {
+          setStatus('verified')
+          const reg = data.registration || {}
+          if (reg.fullname) setStudentName(reg.fullname)
+          if (reg.email) setStudentEmail(reg.email)
+        } else {
+          setStatus('pending')
+        }
+      })
+      .catch(() => setStatus('pending'))
   }, [searchParams])
 
   useEffect(() => {
     router.prefetch('/')
+  }, [router])
+
+  useEffect(() => {
+    if (status !== 'verified') return
     // Trigger Meta Pixel CompleteRegistration & Lead events on confirmation
     if (typeof window !== 'undefined' && (window as any).fbq) {
       try {
@@ -53,9 +88,9 @@ function WelcomeContent() {
         // Non-critical: safe ignore
       }
     }
-  }, [router])
+  }, [status])
 
-  const assistantChatText = `Hi Chat2Build Assistant! My name is ${studentName}. I just registered for the free Chat2Build Bootcamp!`
+  const assistantChatText = `Hi Chat2Build Assistant! My name is ${studentName}. I just paid for the Chat2Build Bootcamp.${checkoutId ? ` Reference: ${checkoutId}` : ''}`
   const assistantWaLink = `https://wa.me/${ASSISTANT_DIGITS}?text=${encodeURIComponent(
     assistantChatText
   )}`
@@ -78,7 +113,11 @@ function WelcomeContent() {
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold text-emerald-700">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              Registration Confirmed • 100% Free
+              {status === 'verifying'
+                ? 'Confirming payment...'
+                : status === 'verified'
+                  ? 'Payment Confirmed'
+                  : 'Payment Pending'}
             </span>
           </div>
         </div>
@@ -92,7 +131,7 @@ function WelcomeContent() {
             🎉
           </div>
           <p className="text-[11px] font-black uppercase tracking-[0.18em] text-[#090BC2]">
-            enrollment confirmed • 100% free
+            {status === 'verified' ? `payment confirmed • ${BOOTCAMP_PRICE_LABEL}` : 'confirming your payment'}
           </p>
           <h1 className="display mt-3 text-[34px] sm:text-[46px] leading-[1.08] text-ink font-black">
             Welcome to Chat2Build Bootcamp!
@@ -102,8 +141,11 @@ function WelcomeContent() {
             <strong className="text-ink font-bold">
               {studentName !== 'Builder' ? studentName : ''}
             </strong>
-            ! You have taken the decisive step to build and publish real web applications using
-            cutting-edge AI tools. Your seat in the upcoming cohort is officially reserved.
+            ! You have taken the decisive step to build and publish real apps using cutting-edge AI
+            tools.{' '}
+            {status === 'verified'
+              ? 'Your seat in the upcoming cohort is officially reserved.'
+              : 'We are confirming your payment with Bachs.'}
           </p>
           {/* <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-lemon/50 border border-lemon px-4 py-1.5 text-[12px] font-bold text-[#080981]">
             <span>🗓️</span>
@@ -111,6 +153,42 @@ function WelcomeContent() {
           </div> */}
         </div>
 
+        {status === 'verifying' && (
+          <div className="mt-10 max-w-2xl w-full soft-card border border-line bg-white p-8 text-center">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#090BC2] border-t-transparent mx-auto" />
+            <p className="mt-3 text-[13px] font-semibold text-muted">Confirming your payment with Bachs...</p>
+          </div>
+        )}
+
+        {status === 'pending' && (
+          <div className="mt-10 max-w-2xl w-full rounded-3xl border-2 border-amber-300 bg-amber-50 p-6 sm:p-8 text-center">
+            <h2 className="text-[20px] sm:text-[24px] font-black text-ink">We could not confirm your payment yet</h2>
+            <p className="mt-2 text-[13px] text-muted leading-relaxed">
+              If you have paid, refresh this page in a minute. If it still does not confirm, message our
+              assistant with your payment reference and we will add you to the group manually.
+            </p>
+            <div className="mt-5 flex flex-col sm:flex-row gap-3 justify-center">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="rounded-xl border border-line bg-white px-6 py-3 text-[13px] font-bold text-ink hover:bg-slate-50 transition cursor-pointer"
+              >
+                Refresh
+              </button>
+              <a
+                href={assistantWaLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-xl bg-[#090BC2] px-6 py-3 text-[13px] font-black text-white hover:bg-[#080981] transition"
+              >
+                Message Assistant on WhatsApp
+              </a>
+            </div>
+          </div>
+        )}
+
+        {status === 'verified' && (
+          <>
         {/* PRIMARY ACTION: Join WhatsApp Community Card */}
         <div className="mt-10 max-w-2xl w-full">
           <div className="relative overflow-hidden rounded-3xl border-2 border-[#090BC2] bg-gradient-to-b from-[#090BC2] to-[#080981] p-6 sm:p-9 text-white shadow-[0_20px_60px_-15px_rgba(9,11,194,0.35)]">
@@ -153,6 +231,9 @@ function WelcomeContent() {
             </div>
           </div>
         </div>
+
+          </>
+        )}
 
         {/* What Happens Next Section */}
         <div className="mt-10 max-w-2xl w-full grid gap-4 sm:grid-cols-2">
@@ -219,14 +300,14 @@ function WelcomeContent() {
               <h3 className="text-[16px] font-bold text-ink">Chat2Build 2-Week AI Bootcamp</h3>
             </div>
             <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-black text-emerald-800 uppercase">
-              100% Free
+              {status === 'verified' ? 'Paid' : 'Pending'}
             </span>
           </div>
 
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-[11px]">
             <div>
               <p className="text-muted">Tuition</p>
-              <p className="font-bold text-ink mt-0.5">Free Enrollment</p>
+              <p className="font-bold text-ink mt-0.5">{BOOTCAMP_PRICE_LABEL} (one-time)</p>
             </div>
             <div>
               <p className="text-muted">Student Name</p>
