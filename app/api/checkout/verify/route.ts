@@ -43,7 +43,8 @@ async function handleVerification(
   }
 
   const apiKey = process.env.BACHS_API_KEY?.trim()
-  const isDemo = checkoutId.startsWith('chk_demo_') || !apiKey
+  // Demo mode only when no Bachs key is configured. Never trust a client-supplied demo id in production.
+  const isDemo = !apiKey
 
   let isPaid = false
   let sessionData: any = {}
@@ -166,6 +167,7 @@ async function handleVerification(
         status: 'paid',
         payment_confirmed: true,
         checkout_id: checkoutId,
+        source: meta.source || 'direct',
         isIncluded: false, // will be marked as included by admin on dashboard
         slackInviteSent: false,
         welcomeEmailSent: false,

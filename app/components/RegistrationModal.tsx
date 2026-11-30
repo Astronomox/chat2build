@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { BOOTCAMP_PRICE_LABEL } from '../lib/constants'
 
 type RegistrationContextType = {
   isOpen: boolean
@@ -185,9 +186,9 @@ export function RegistrationModal({
               </p>
               <div className="flex items-baseline gap-1 mt-0.5">
                 <span className="text-[24px] font-black tracking-tight text-[#090BC2]">
-                  100% Free
+                  {BOOTCAMP_PRICE_LABEL}
                 </span>
-                <span className="text-[11px] text-muted">no payment required</span>
+                <span className="text-[11px] text-muted">one-time payment</span>
               </div>
             </div>
           </div>
@@ -269,11 +270,11 @@ export function RegistrationModal({
                         d="M4 12a8 8 0 018-8v8H4z"
                       />
                     </svg>
-                    <span>Registering your seat...</span>
+                    <span>Redirecting to payment...</span>
                   </>
                 ) : (
                   <>
-                    <span>Complete Free Registration →</span>
+                    <span>Continue to Payment →</span>
                   </>
                 )}
               </button>
@@ -283,9 +284,9 @@ export function RegistrationModal({
           {/* Footer */}
           <div className="mt-5 border-t border-line pt-4 flex items-center justify-between text-[10px] text-muted">
             <span className="flex items-center gap-1.5">
-              <span>🎉</span> Free Cohort Immersion
+              <span>🔒</span> Secure checkout via Bachs
             </span>
-            <span>Instant Confirmation &amp; WhatsApp Group</span>
+            <span>WhatsApp Group after payment</span>
           </div>
         </div>
       </div>

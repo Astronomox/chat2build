@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useState, useRef } from 'react'
-import { extractSourceFromParams } from '../lib/constants'
+import { extractSourceFromParams, BOOTCAMP_PRICE_LABEL, PLAY_STORE_URL, APP_STORE_URL } from '../lib/constants'
 
 
 // All other "Register" buttons: smooth-scroll to the pricing section
@@ -131,7 +131,7 @@ export function Hero() {
         <h1 className="mx-auto mt-5 md:max-w-3xl text-[30px] font-semibold leading-[1.07] tracking-[-0.055em] text-[#090BC2] sm:text-[30px]">YOUR WEB APP. <span>BUILT WITH</span><span className='bg-lemon p-1 italic '>AI</span> </h1>
         <p className="display mx-auto mt-4 max-w-3xl text-[25px] leading-[1.08] text-ink sm:text-[35px]">From idea to a live, production Web App without learning to code.</p>
         <p className="muted-copy mx-auto mt-5 max-w-lg text-[12px] sm:text-[16px]">Learn how to design, build, and deploy production-ready web apps with custom domains &amp; SEO using modern AI workflows starting from zero.</p>
-        <button type="button" onClick={scrollToPricing} className="primary-button mt-6 cursor-pointer">Register for Free →</button>
+        <button type="button" onClick={scrollToPricing} className="primary-button mt-6 cursor-pointer">Register Now →</button>
 
         {/* Video Player Slot */}
         <div className="relative mx-auto mt-14 max-w-[960px] overflow-hidden rounded-2xl border border-[#ececf5] bg-[#0c0d1e] p-2 sm:p-3.5 shadow-[0_20px_70px_rgba(29,25,185,.12)] sm:mt-16">
@@ -219,8 +219,9 @@ const benefits = [
   'Step-by-step web app deployment & SEO walkthrough',
   'Direct 1-on-1 code debugging support',
   'Lifetime curriculum updates & Recorded Class Walkthrough',
+  'Live classes and recorded videos on the Chat2Build mobile app',
   'Access to official WhatsApp community of builders & mentors',
-  '100% Free enrollment — zero hidden charges',
+  'One-time payment of ₦30,000, no recurring charges',
   'Active 24/7 Support tutor to guide you through the program'
 ]
 
@@ -256,11 +257,11 @@ export function PricingSection() {
           <p className="text-[9px] font-black uppercase tracking-wider text-[#080981]">comprehensive track</p>
           <h3 className="mt-3 text-[22px] font-bold tracking-[-0.04em]">Registration</h3>
           <div className="mt-3 flex items-end gap-2">
-            <span className="text-[28px] font-black tracking-[-0.06em]">100% Free</span>
-            <span className="mb-1 text-[10px] text-muted">free enrollment</span>
+            <span className="text-[28px] font-black tracking-[-0.06em]">{BOOTCAMP_PRICE_LABEL}</span>
+            <span className="mb-1 text-[10px] text-muted">one-time payment</span>
           </div>
           <div className="mt-1 flex items-center gap-1.5">
-            <span className="text-[10px] text-muted">No Credit Card Required</span>
+            <span className="text-[10px] text-muted">Secure checkout via Bachs</span>
           </div>
           <p className="mt-2 text-[10px] text-muted">Complete 2-week cohort immersion with full mentor guidance.</p>
           <ul className="mt-6 space-y-3">
@@ -276,7 +277,7 @@ export function PricingSection() {
             onClick={handleRegisterClick}
             className="primary-button mt-6 w-full cursor-pointer font-black text-center"
           >
-            Register for Free →
+            Register Now →
           </button>
         </article>
       </div>
@@ -391,7 +392,7 @@ export function CtaBanner() {
             onClick={scrollToPricing}
             className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-md bg-lemon px-5 py-3 text-[11px] font-black text-[#080981] transition hover:-translate-y-0.5 shadow-md"
           >
-            Register for Free →
+            Register Now →
           </button>
           <p className="mt-5 text-[9px] text-white/60">♙ Guaranteed Technical Support until your web app is live.</p>
         </div>
@@ -402,4 +403,39 @@ export function CtaBanner() {
 
 export function Footer() {
   return <footer className="bg-white pb-8"><div className="shell grid gap-10 border-b border-line pb-10 pt-5 sm:grid-cols-[1.5fr_1fr_1fr] sm:gap-16"><div><Logo /><p className="mt-4 max-w-xs text-[10px] leading-5 text-muted">Chat2Build helps in empowering non-programmers and domain experts to build, launch, and publish production-ready web applications with AI.</p><div className="mt-4 flex gap-3 text-[11px] text-muted"><a href="#top" aria-label="X">𝕏</a><a href="#top" aria-label="Facebook">◉</a><a href="#top" aria-label="LinkedIn">in</a><a href="#top" aria-label="Instagram">◎</a></div></div><div><h3 className="text-[10px] font-bold uppercase tracking-[.1em] text-[#080981]">Product</h3><div className="mt-4 space-y-3 text-[10px] text-muted"><a className="block hover:text-ink" href="#roadmap">Curriculum Overview</a><a className="block hover:text-ink" href="#roadmap">2-Week Web App Roadmap</a><a className="block hover:text-ink" href="#features">Features</a><a className="block hover:text-ink" href="#faq">FAQs</a></div></div><div><h3 className="text-[10px] font-bold uppercase tracking-[.1em] text-[#080981]">Resources &amp; Legal</h3><div className="mt-4 space-y-3 text-[10px] text-muted"><a className="block hover:text-ink" href="#faq">Student FAQ</a><a className="block hover:text-ink" href="#top">Terms of Service</a><a className="block hover:text-ink" href="#top">Privacy Policy</a><a className="block hover:text-ink" href="#top">Blog</a></div></div></div><div className="shell flex flex-col justify-between gap-3 pt-6 text-[9px] text-muted sm:flex-row"><span>© 2026 Chat2Build Bootcamp. All rights reserved.</span><span>Crafted by Usman Mubarak.</span></div></footer>
+}
+export function GetTheAppSection() {
+  const badge = 'inline-flex items-center gap-3 rounded-xl bg-ink px-5 py-3 text-white transition hover:-translate-y-0.5 shadow-md'
+  return (
+    <section className="bg-white" id="get-the-app">
+      <div className="shell section-space">
+        <div className="mx-auto max-w-2xl text-center">
+          <SectionLabel yellow>get the app</SectionLabel>
+          <h2 className="display mt-5 text-[31px] leading-none text-ink sm:text-[39px]">Learn on the Chat2Build mobile app</h2>
+          <p className="muted-copy mx-auto mt-4 max-w-md">Join live classes and watch recorded videos at your own pace, right from your phone.</p>
+        </div>
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          {PLAY_STORE_URL ? (
+            <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className={badge}>
+              <span className="text-left leading-tight"><span className="block text-[9px] uppercase tracking-wider text-white/70">Get it on</span><span className="block text-[14px] font-bold">Google Play</span></span>
+            </a>
+          ) : (
+            <span className={`${badge} opacity-60`}>
+              <span className="text-left leading-tight"><span className="block text-[9px] uppercase tracking-wider text-white/70">Coming soon</span><span className="block text-[14px] font-bold">Google Play</span></span>
+            </span>
+          )}
+          {APP_STORE_URL ? (
+            <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className={badge}>
+              <span className="text-left leading-tight"><span className="block text-[9px] uppercase tracking-wider text-white/70">Download on the</span><span className="block text-[14px] font-bold">App Store</span></span>
+            </a>
+          ) : (
+            <span className={`${badge} opacity-60`}>
+              <span className="text-left leading-tight"><span className="block text-[9px] uppercase tracking-wider text-white/70">Coming soon</span><span className="block text-[14px] font-bold">App Store</span></span>
+            </span>
+          )}
+        </div>
+        <p className="mt-4 text-center text-[10px] text-muted">Register and pay below to get your login and access to the student group.</p>
+      </div>
+    </section>
+  )
 }

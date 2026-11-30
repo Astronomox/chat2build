@@ -48,7 +48,7 @@ export async function sendWelcomeEmail({
   const cleanName = name || 'Builder'
   const communityUrl = customCommunityUrl || getWhatsAppCommunityUrl()
   const assistantWaLink = `https://wa.me/${ASSISTANT_DIGITS}?text=${encodeURIComponent(
-    `Hi Chat2Build Assistant! My name is ${cleanName} (${to}). I just registered for the free Chat2Build Bootcamp!`
+    `Hi Chat2Build Assistant! My name is ${cleanName} (${to}). I just paid for the Chat2Build Bootcamp.`
   )}`
 
   const html = `
@@ -77,7 +77,7 @@ export async function sendWelcomeEmail({
       </head>
       <body>
         <div class="container">
-          <span class="badge">Chat2Build • Registration Confirmed (100% Free)</span>
+          <span class="badge">Chat2Build • Payment Confirmed</span>
           <h1>Welcome to Chat2Build, ${cleanName}! 🚀</h1>
           <p>
             Congratulations! Your registration for the upcoming <strong>Chat2Build 2-Week AI Bootcamp</strong> is confirmed. Over the next 2 weeks, you will learn how to turn ideas into fully functional, production-ready web applications using cutting-edge AI agent workflows.
@@ -120,7 +120,7 @@ export async function sendWelcomeEmail({
   const text = `
 Welcome to Chat2Build, ${cleanName}!
 
-Congratulations! Your registration for the upcoming Chat2Build 2-Week AI Bootcamp is officially confirmed (100% Free).
+Congratulations! Your registration for the upcoming Chat2Build 2-Week AI Bootcamp is officially confirmed.
 
 NEXT STEP: JOIN OUR OFFICIAL WHATSAPP COMMUNITY
 Please join our official WhatsApp group right away to get access to all class schedules, live session links, assignments, and mentor support:
