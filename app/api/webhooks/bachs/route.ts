@@ -15,6 +15,9 @@ import {
   BOOTCAMP_PRICE_NGN,
   BOOTCAMP_PARTIAL_PRICE_NGN,
   BOOTCAMP_BALANCE_NGN,
+  BOOTCAMP_PRICE_USD,
+  BOOTCAMP_PARTIAL_PRICE_USD,
+  BOOTCAMP_BALANCE_USD,
 } from '../../../lib/constants'
 
 export async function POST(req: NextRequest) {
@@ -41,14 +44,20 @@ export async function POST(req: NextRequest) {
       const studentPhone = meta.student_phone || cust.phone_number || ''
 
       const rawPlan = meta.payment_plan
-      const rawAmount = Number(meta.amount_ngn || data?.pricing?.amount || data?.amount || 0)
+      const rawCurrency = (meta.currency || data?.pricing?.currency || 'USD').toUpperCase()
+      const rawAmount = Number(
+        meta.amount_usd || meta.amount_ngn || data?.pricing?.amount || data?.amount || 0
+      )
+      const threshold = rawCurrency === 'USD' ? BOOTCAMP_PRICE_USD : BOOTCAMP_PRICE_NGN
       const paymentPlan = rawPlan
         ? normalizePaymentPlan(rawPlan)
-        : rawAmount > 0 && rawAmount < BOOTCAMP_PRICE_NGN
+        : rawAmount > 0 && rawAmount < threshold
         ? '70%'
         : 'full'
       const paidAmount = paymentPlan === '70%' ? BOOTCAMP_PARTIAL_PRICE_NGN : BOOTCAMP_PRICE_NGN
       const remainingBalance = paymentPlan === '70%' ? BOOTCAMP_BALANCE_NGN : 0
+      const paidAmountUsd = paymentPlan === '70%' ? BOOTCAMP_PARTIAL_PRICE_USD : BOOTCAMP_PRICE_USD
+      const remainingBalanceUsd = paymentPlan === '70%' ? BOOTCAMP_BALANCE_USD : 0
 
       if (checkoutId) {
         try {
@@ -65,6 +74,9 @@ export async function POST(req: NextRequest) {
               program: meta.program || 'mobile_app_dev',
               amount: paidAmount,
               balance: remainingBalance,
+              amount_usd: paidAmountUsd,
+              balance_usd: remainingBalanceUsd,
+              checkout_currency: rawCurrency,
               payment_plan: paymentPlan, // 'full' or '70%'
               currency: 'NGN',
               status: 'paid',

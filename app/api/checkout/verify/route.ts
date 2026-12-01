@@ -15,6 +15,9 @@ import {
   BOOTCAMP_PRICE_NGN,
   BOOTCAMP_PARTIAL_PRICE_NGN,
   BOOTCAMP_BALANCE_NGN,
+  BOOTCAMP_PRICE_USD,
+  BOOTCAMP_PARTIAL_PRICE_USD,
+  BOOTCAMP_BALANCE_USD,
 } from '../../../lib/constants'
 
 export const dynamic = 'force-dynamic'
@@ -154,14 +157,20 @@ async function handleVerification(
 
   // Determine payment plan ('full' vs '70%') from verified Bachs metadata or paid amount
   const rawPlan = meta.payment_plan || studentData?.paymentPlan
-  const rawAmount = Number(meta.amount_ngn || sessionData?.pricing?.amount || sessionData?.amount || 0)
+  const rawCurrency = (meta.currency || sessionData?.pricing?.currency || 'USD').toUpperCase()
+  const rawAmount = Number(
+    meta.amount_usd || meta.amount_ngn || sessionData?.pricing?.amount || sessionData?.amount || 0
+  )
+  const threshold = rawCurrency === 'USD' ? BOOTCAMP_PRICE_USD : BOOTCAMP_PRICE_NGN
   const paymentPlan = rawPlan
     ? normalizePaymentPlan(rawPlan)
-    : rawAmount > 0 && rawAmount < BOOTCAMP_PRICE_NGN
+    : rawAmount > 0 && rawAmount < threshold
     ? '70%'
     : 'full'
   const paidAmount = paymentPlan === '70%' ? BOOTCAMP_PARTIAL_PRICE_NGN : BOOTCAMP_PRICE_NGN
   const remainingBalance = paymentPlan === '70%' ? BOOTCAMP_BALANCE_NGN : 0
+  const paidAmountUsd = paymentPlan === '70%' ? BOOTCAMP_PARTIAL_PRICE_USD : BOOTCAMP_PRICE_USD
+  const remainingBalanceUsd = paymentPlan === '70%' ? BOOTCAMP_BALANCE_USD : 0
 
   try {
     // 1. Check if this checkout_id is already recorded to prevent duplicate entries
@@ -186,6 +195,9 @@ async function handleVerification(
         program: meta.program || 'mobile_app_dev',
         amount: paidAmount,
         balance: remainingBalance,
+        amount_usd: paidAmountUsd,
+        balance_usd: remainingBalanceUsd,
+        checkout_currency: rawCurrency,
         payment_plan: paymentPlan, // 'full' or '70%'
         currency: 'NGN',
         status: 'paid',

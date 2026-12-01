@@ -5,6 +5,9 @@ import {
   BOOTCAMP_PRICE_NGN,
   BOOTCAMP_PARTIAL_PRICE_NGN,
   BOOTCAMP_BALANCE_NGN,
+  BOOTCAMP_PRICE_USD,
+  BOOTCAMP_PARTIAL_PRICE_USD,
+  BOOTCAMP_BALANCE_USD,
 } from '../../lib/constants'
 
 export async function POST(req: NextRequest) {
@@ -16,6 +19,8 @@ export async function POST(req: NextRequest) {
     const paymentPlan = normalizePaymentPlan(body.payment_plan || body.paymentPlan || body.plan)
     const amountNgn = paymentPlan === '70%' ? BOOTCAMP_PARTIAL_PRICE_NGN : BOOTCAMP_PRICE_NGN
     const balanceNgn = paymentPlan === '70%' ? BOOTCAMP_BALANCE_NGN : 0
+    const amountUsd = paymentPlan === '70%' ? BOOTCAMP_PARTIAL_PRICE_USD : BOOTCAMP_PRICE_USD
+    const balanceUsd = paymentPlan === '70%' ? BOOTCAMP_BALANCE_USD : 0
 
     if (!email || !email.includes('@')) {
       return NextResponse.json({ error: 'Please provide a valid email address.' }, { status: 400 })
@@ -71,8 +76,8 @@ export async function POST(req: NextRequest) {
 
     const payload: Record<string, any> = {
       pricing: {
-        currency: 'NGN',
-        amount: `${amountNgn}.00`,
+        currency: 'USD',
+        amount: `${amountUsd}.00`,
       },
       customer: {
         name: name.trim(),
@@ -84,6 +89,9 @@ export async function POST(req: NextRequest) {
         product: 'Chat2Build 4-Week AI Mobile App Bootcamp',
         program: 'mobile_app_dev',
         payment_plan: paymentPlan,
+        currency: 'USD',
+        amount_usd: String(amountUsd),
+        balance_usd: String(balanceUsd),
         amount_ngn: String(amountNgn),
         balance_ngn: String(balanceNgn),
         student_name: name.trim(),
