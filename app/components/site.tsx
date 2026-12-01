@@ -4,7 +4,6 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useState, useRef } from 'react'
 import {
-  extractSourceFromParams,
   BOOTCAMP_PRICE_LABEL,
   BOOTCAMP_PARTIAL_PRICE_LABEL,
   BOOTCAMP_BALANCE_LABEL,
@@ -52,16 +51,6 @@ const SectionLabel = ({ children, yellow = false }: { children: React.ReactNode;
 export function Header() {
   const router = useRouter()
   const handleRegisterClick = () => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search)
-      const detected = extractSourceFromParams(params)
-      const stored = sessionStorage.getItem('c2b_source') || localStorage.getItem('c2b_source')
-      const source = (detected && detected !== 'direct') ? detected : stored
-      if (source) {
-        router.push(`/registration?sources=${encodeURIComponent(source)}`)
-        return
-      }
-    }
     router.push('/registration')
   }
   const [open, setOpen] = useState(false)
@@ -402,19 +391,7 @@ export function PricingSection() {
   const [paymentPlan, setPaymentPlan] = useState<PaymentPlan>('full')
 
   const handleRegisterClick = () => {
-    const queryParams = new URLSearchParams()
-    queryParams.set('plan', paymentPlan)
-
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search)
-      const detected = extractSourceFromParams(params)
-      const stored = sessionStorage.getItem('c2b_source') || localStorage.getItem('c2b_source')
-      const source = detected && detected !== 'direct' ? detected : stored
-      if (source) {
-        queryParams.set('sources', source)
-      }
-    }
-    router.push(`/registration?${queryParams.toString()}`)
+    router.push(`/registration?plan=${encodeURIComponent(paymentPlan)}`)
   }
 
   const isPartial = paymentPlan === '70%'
