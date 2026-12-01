@@ -3,7 +3,13 @@
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useState, useRef } from 'react'
-import { extractSourceFromParams, BOOTCAMP_PRICE_LABEL, PLAY_STORE_URL, APP_STORE_URL } from '../lib/constants'
+import {
+  extractSourceFromParams,
+  BOOTCAMP_PRICE_LABEL,
+  BOOTCAMP_PARTIAL_PRICE_LABEL,
+  BOOTCAMP_BALANCE_LABEL,
+  type PaymentPlan,
+} from '../lib/constants'
 
 
 // All other "Register" buttons: smooth-scroll to the pricing section
@@ -88,13 +94,6 @@ export function Header() {
           </button>
         </div>
         <div className="flex items-center gap-2.5 md:hidden">
-          <button
-            type="button"
-            onClick={scrollToPricing}
-            className="cursor-pointer rounded-md bg-[#090BC2] px-3.5 py-1.5 text-[12px] font-bold text-white shadow-sm transition hover:bg-[#080981]"
-          >
-            Register
-          </button>
           <button aria-label="Toggle menu" className="flex h-9 w-9 items-center justify-center rounded-lg border border-line" onClick={() => setOpen(!open)}>
             <span className="space-y-1.5"><span className="block h-px w-4 bg-ink" /><span className="block h-px w-4 bg-ink" /></span>
           </button>
@@ -125,13 +124,13 @@ export function Hero() {
       <div className="shell text-center">
         <div className="flex items-center justify-center">
           {/* <span className="inline-flex items-center gap-1.5 rounded-full bg-[#090BC2]/10 border border-[#090BC2]/25 px-3.5 py-1 text-[12px] font-bold text-[#090BC2]">
-            <span>Commences November 22, 2026</span>
+            <span>Commences December 07, 2026</span>
           </span> */}
         </div>
-        <h1 className="mx-auto mt-5 md:max-w-3xl text-[30px] font-semibold leading-[1.07] tracking-[-0.055em] text-[#090BC2] sm:text-[30px]">YOUR WEB APP. <span>BUILT WITH</span><span className='bg-lemon p-1 italic '>AI</span> </h1>
-        <p className="display mx-auto mt-4 max-w-3xl text-[25px] leading-[1.08] text-ink sm:text-[35px]">From idea to a live, production Web App without learning to code.</p>
-        <p className="muted-copy mx-auto mt-5 max-w-lg text-[12px] sm:text-[16px]">Learn how to design, build, and deploy production-ready web apps with custom domains &amp; SEO using modern AI workflows starting from zero.</p>
-        <button type="button" onClick={scrollToPricing} className="primary-button mt-6 cursor-pointer">Register Now →</button>
+        <h1 className="mx-auto mt-5 md:max-w-3xl text-[30px] font-semibold leading-[1.07] tracking-[-0.055em] text-[#090BC2] sm:text-[30px]">YOUR MOBILE APP. <span>BUILT WITH </span><span className='bg-lemon p-1 italic '>{`AI `}</span> </h1>
+        <p className="display mx-auto mt-4 max-w-3xl text-[25px] leading-[1.08] text-ink sm:text-[35px]">From idea to App Store & Google PlayStore without learning to code.</p>
+        <p className="muted-copy mx-auto mt-5 max-w-lg text-[12px] sm:text-[16px]">Learn how to design, build, test and publish mobile apps using AI software development tools starting from zero.</p>
+        <button type="button" onClick={scrollToPricing} className="primary-button mt-6 cursor-pointer">Register Now</button>
 
         {/* Video Player Slot */}
         <div className="relative mx-auto mt-14 max-w-[960px] overflow-hidden rounded-2xl border border-[#ececf5] bg-[#0c0d1e] p-2 sm:p-3.5 shadow-[0_20px_70px_rgba(29,25,185,.12)] sm:mt-16">
@@ -169,9 +168,24 @@ export function Hero() {
 }
 
 const learningCards = [
-  { title: 'Debugging AI Generated Code', copy: 'Learn how to interpret console errors, steer AI agents, and fix broken features effortlessly without getting stuck.', image: '/lady.png', tag: 'learn the why' },
-  { title: 'Instant Web App Deployment', copy: 'Connect Git and modern cloud hosting to push your web application live with a custom domain accessible on all devices.', image: '/publish.png', tag: 'ship it live' },
-  { title: 'SEO, Analytics & User Launch', copy: 'Optimize your web application for Google Search (SEO), set up traffic analytics, and prepare your app for real daily users.', image: '/appstore.png', tag: 'go public' },
+  {
+    title: 'Debugging AI Generated Code',
+    copy: 'Learn how to interpret console errors, steer AI agents, and fix broken features effortlessly without getting stuck.',
+    image: '/lady.png',
+    tag: 'learn the why',
+  },
+  {
+    title: 'Instant Mobile App Deployment',
+    copy: 'Package your Flutter codebase into production Android (APK/AAB) and iOS builds ready to install, test on real phones, and ship to users.',
+    image: '/publish.png',
+    tag: 'ship it live',
+  },
+  {
+    title: 'Publish on Playstore and App Store',
+    copy: 'Walk through Google Play Console and Apple App Store setup, store assets, review guidelines, and getting your mobile app approved and live.',
+    image: '/appstore.png',
+    tag: 'go public',
+  },
 ]
 
 export function LearningSection() {
@@ -179,8 +193,8 @@ export function LearningSection() {
     <section className="bg-lavender" id="features">
       <div className="shell section-space">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-          <div><p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#090BC2]">the missing link</p><h2 className="mt-4 max-w-lg text-[23px] font-bold leading-tight tracking-[-0.045em] text-ink sm:text-[28px]">AI Can Generate Code.<br />Learn How To Fix Errors and Build Real Web Apps.</h2></div>
-          <div className="max-w-sm md:text-right"><p className="muted-copy">You don&apos;t need years of programming experience to build and deploy high-performing web applications to the world using AI.</p><a href="#roadmap" className="mt-4 inline-flex items-center gap-2 text-[11px] font-bold text-[#090BC2]">Explore the Curriculum <Arrow /></a></div>
+          <div><p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#090BC2]">the missing link</p><h2 className="mt-4 max-w-lg text-[23px] font-bold leading-tight tracking-[-0.045em] text-ink sm:text-[28px]">AI Can Generate Code.<br />Learn How To Fix Errors and Build Real Mobile Apps.</h2></div>
+          <div className="max-w-sm md:text-right"><p className="muted-copy">You don&apos;t need years of programming experience to build and publish high-performing Mobile Applications to the world using AI.</p><a href="#roadmap" className="mt-4 inline-flex items-center gap-2 text-[11px] font-bold text-[#090BC2]">Explore the Curriculum <Arrow /></a></div>
         </div>
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {learningCards.map((card) => <article key={card.title} className="soft-card overflow-hidden p-2 transition hover:-translate-y-1 hover:shadow-card"><div className="relative h-44 overflow-hidden rounded-xl bg-[#ddd]"><img src={card.image} alt="" className="h-full w-full object-cover transition duration-500 hover:scale-105" /><span className="absolute bottom-3 left-3 rounded bg-white/90 px-2 py-1 text-[8px] font-bold uppercase tracking-wider text-[#090BC2]">{card.tag}</span></div><div className="p-4 pb-5"><h3 className="text-[16px] font-bold tracking-[-0.04em] text-ink">{card.title}</h3><p className="mt-2 text-[11px] leading-5 text-muted">{card.copy}</p></div></article>)}
@@ -190,57 +204,220 @@ export function LearningSection() {
   )
 }
 
-const roadmap = [
-  { week: 'week 01', title: 'Ideation, UI Architecture & Database', copy: 'Scope user flows with AI agents, generate high-fidelity UI with Stitch, configure database schemas with Firebase, and build core web app logic.', milestone: 'Fully functional responsive web application', icon: '⌁' },
-  { week: 'week 02', title: 'Full-Stack Integration, SEO & Launch', copy: 'Integrate user authentication, connect APIs, configure search engine optimization (SEO), attach custom domains, and deploy live to production.', milestone: 'Live web app deployed to the internet & shared with users', icon: '↗' },
+const RoadmapIcon = ({ type }: { type: 'design' | 'flutter' | 'test' | 'publish' }) => {
+  if (type === 'design') {
+    return (
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+      </svg>
+    )
+  }
+  if (type === 'flutter') {
+    return (
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+        <line x1="12" y1="18" x2="12.01" y2="18" />
+      </svg>
+    )
+  }
+  if (type === 'test') {
+    return (
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+    )
+  }
+  return (
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+      <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+      <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+      <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+    </svg>
+  )
+}
+
+const roadmap: Array<{ week: string; title: string; copy: string; milestone: string; icon: 'design' | 'flutter' | 'test' | 'publish' }> = [
+  {
+    week: 'week 01',
+    title: 'Ideation & Mobile UI Design',
+    copy: 'Scope your app idea, map user flows with AI agents, and generate high-fidelity mobile UI screens with Stitch before writing a single line of code.',
+    milestone: 'Complete mobile app blueprint & interactive UI design',
+    icon: 'design',
+  },
+  {
+    week: 'week 02',
+    title: 'Development with Flutter',
+    copy: 'Turn your screens into a cross-platform Android & iOS mobile app using Flutter, AI coding agents, Firebase authentication, and live database logic.',
+    milestone: 'Working cross-platform Flutter mobile application',
+    icon: 'flutter',
+  },
+  {
+    week: 'week 03',
+    title: 'Testing & Debugging',
+    copy: 'Run your app on real mobile devices, diagnose and fix runtime errors with AI debugging workflows, optimize performance, and polish every interaction.',
+    milestone: 'Tested, bug-free release candidate build (APK/AAB)',
+    icon: 'test',
+  },
+  {
+    week: 'week 04',
+    title: 'Publishing on Playstore & App Store',
+    copy: 'Prepare app icons, store screenshots, and privacy policies, publish live on Google Play Store, and follow a complete Apple App Store submission guide.',
+    milestone: 'Live mobile app published & ready for downloads',
+    icon: 'publish',
+  },
 ]
 
 export function RoadmapSection() {
-  return <section className="bg-white" id="roadmap"><div className="shell section-space"><div className="mx-auto max-w-2xl text-center"><SectionLabel yellow>curriculum overview</SectionLabel><h2 className="display mt-5 text-[32px] leading-none text-ink sm:text-[39px]">Your Step-by-Step 2-Week Web App Roadmap</h2><p className="muted-copy mx-auto mt-4 max-w-md">A focused, hands-on immersion designed to take you from a raw idea to a deployed web application with real users.</p></div><div className="mx-auto mt-12 grid max-w-4xl gap-5 sm:grid-cols-2">{roadmap.map((item) => <article key={item.week} className="soft-card p-5 transition hover:border-[#080981]/30 hover:shadow-card"><div className="flex items-start justify-between"><span className="yellow-label">{item.week}</span><span className="text-lg text-[#080981]">{item.icon}</span></div><h3 className="mt-4 text-[16px] font-bold tracking-[-0.04em]">{item.title}</h3><p className="mt-2 min-h-[74px] text-[11px] leading-5 text-muted">{item.copy}</p><p className="mt-5 text-[9px] font-bold text-[#080981]">Milestone: {item.milestone}</p></article>)}</div></div></section>
+  return (
+    <section className="bg-white" id="roadmap">
+      <div className="shell section-space">
+        <div className="mx-auto max-w-2xl text-center">
+          <SectionLabel yellow>curriculum overview</SectionLabel>
+          <h2 className="display mt-5 text-[32px] leading-none text-ink sm:text-[39px]">Your Step-by-Step 4-Week Mobile App Roadmap</h2>
+          <p className="muted-copy mx-auto mt-4 max-w-md">A focused, hands-on immersion designed to take you from a raw idea to a published mobile application on Playstore and complete guide on Apple App Store.</p>
+        </div>
+        <div className="mx-auto mt-12 grid max-w-4xl gap-5 sm:grid-cols-2">
+          {roadmap.map((item) => (
+            <article key={item.week} className="soft-card p-5 transition hover:border-[#080981]/30 hover:shadow-card">
+              <div className="flex items-start justify-between">
+                <span className="yellow-label">{item.week}</span>
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-lavender text-[#080981]">
+                  <RoadmapIcon type={item.icon} />
+                </span>
+              </div>
+              <h3 className="mt-4 text-[16px] font-bold tracking-[-0.04em]">{item.title}</h3>
+              <p className="mt-2 min-h-[74px] text-[11px] leading-5 text-muted">{item.copy}</p>
+              <p className="mt-5 text-[9px] font-bold text-[#080981]">Milestone: {item.milestone}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
 }
 
-const audiences = [
-  ['Students & Recent Graduates', 'Build practical skills, create real-world portfolio projects, and launch web applications that prove your AI capability.', '◒'],
-  ['Entrepreneurs & Business Owners', 'Turn your ideas into digital products, automate business processes, and create custom web portals that help your business grow.', '◯'],
-  ['Aspiring Startup Founders', 'Have a business idea but no technical team? Learn how to build and launch your web MVP in 2 weeks using AI-powered tools.', '◈'],
-  ['NYSC Members & Job Seekers', 'Build high-demand AI development skills, ship real projects, and improve your chances of securing opportunities.', '◌'],
-  ['Freelancers & Agencies', 'Build custom client websites, web apps, and internal tools faster than ever with modern agent workflows.', '○'],
-  ['AI Enthusiasts', 'Go beyond using AI for chat and text generation—learn how to build real, functional web applications powered by AI.', '✧'],
+const AudienceIcon = ({ type }: { type: 'students' | 'business' | 'founders' | 'seekers' | 'freelancers' | 'ai' }) => {
+  switch (type) {
+    case 'students':
+      return (
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+          <path d="M6 12v5c3 3 9 3 12 0v-5" />
+        </svg>
+      )
+    case 'business':
+      return (
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+        </svg>
+      )
+    case 'founders':
+      return (
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+          <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+        </svg>
+      )
+    case 'seekers':
+      return (
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <circle cx="12" cy="12" r="6" />
+          <circle cx="12" cy="12" r="2" />
+        </svg>
+      )
+    case 'freelancers':
+      return (
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+          <line x1="8" y1="21" x2="16" y2="21" />
+          <line x1="12" y1="17" x2="12" y2="21" />
+        </svg>
+      )
+    case 'ai':
+      return (
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z" />
+        </svg>
+      )
+  }
+}
+
+const audiences: Array<{ title: string; copy: string; icon: 'students' | 'business' | 'founders' | 'seekers' | 'freelancers' | 'ai' }> = [
+  { title: 'Students & Recent Graduates', copy: 'Build practical skills, create real-world portfolio projects, and launch mobile applications that prove your AI capability.', icon: 'students' },
+  { title: 'Entrepreneurs & Business Owners', copy: 'Turn your ideas into digital products, automate business processes, and create custom mobile apps that help your business grow.', icon: 'business' },
+  { title: 'Aspiring Startup Founders', copy: 'Have a business idea but no technical team? Learn how to build and launch your mobile MVP in 4 weeks using AI-powered tools.', icon: 'founders' },
+  { title: 'NYSC Members & Job Seekers', copy: 'Build high-demand AI development skills, ship real mobile projects, and improve your chances of securing opportunities.', icon: 'seekers' },
+  { title: 'Freelancers & Agencies', copy: 'Build custom client mobile apps and internal tools faster than ever with modern AI agent workflows.', icon: 'freelancers' },
+  { title: 'AI Enthusiasts', copy: 'Go beyond using AI for chat and text generation—learn how to build real, functional mobile applications powered by AI.', icon: 'ai' },
 ]
 
 export function AudienceSection() {
-  return <section className="bg-white" id="about"><div className="shell section-space pt-4 sm:pt-10"><div className="mx-auto max-w-2xl text-center"><SectionLabel yellow>who this bootcamp is for</SectionLabel><h2 className="display mt-5 text-[32px] leading-none text-ink sm:text-[39px]">You don&apos;t need to be a programmer.</h2><p className="muted-copy mx-auto mt-4 max-w-lg">Designed for complete beginners who want to turn ideas into real, production-ready web applications.</p></div><div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{audiences.map(([title, copy, icon]) => <article key={title} className="soft-card flex gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-card"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lavender text-lg text-[#080981]">{icon}</div><div><h3 className="text-[12px] font-bold tracking-[-0.02em]">{title}</h3><p className="mt-1.5 text-[10px] leading-4 text-muted">{copy}</p></div></article>)}</div></div></section>
+  return (
+    <section className="bg-white" id="about">
+      <div className="shell section-space pt-4 sm:pt-10">
+        <div className="mx-auto max-w-2xl text-center">
+          <SectionLabel yellow>who this bootcamp is for</SectionLabel>
+          <h2 className="display mt-5 text-[32px] leading-none text-ink sm:text-[39px]">You don&apos;t need to be a programmer.</h2>
+          <p className="muted-copy mx-auto mt-4 max-w-lg">Designed for complete beginners who want to turn ideas into real, production-ready Mobile applications.</p>
+        </div>
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {audiences.map((item) => (
+            <article key={item.title} className="soft-card flex gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-card">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lavender text-[#080981]">
+                <AudienceIcon type={item.icon} />
+              </div>
+              <div>
+                <h3 className="text-[12px] font-bold tracking-[-0.02em]">{item.title}</h3>
+                <p className="mt-1.5 text-[10px] leading-4 text-muted">{item.copy}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
 }
 
 const benefits = [
-  'Bootcamp commences: November 22, 2026',
-  'Guaranteed 2-week intensive bootcamp immersion',
+  'Bootcamp commences: December 07, 2026',
+  'Guaranteed 4-week intensive bootcamp immersion',
   'Weekly 3 days live mentor Q&A & architecture teardowns',
-  'Step-by-step web app deployment & SEO walkthrough',
+  'Step-by-step mobile app development curriculum with real-world projects',
   'Direct 1-on-1 code debugging support',
-  'Lifetime curriculum updates & Recorded Class Walkthrough',
-  'Live classes and recorded videos on the Chat2Build mobile app',
+  'Live classes and recorded videos on the Chat2Build website',
   'Access to official WhatsApp community of builders & mentors',
-  'One-time payment of ₦30,000, no recurring charges',
-  'Active 24/7 Support tutor to guide you through the program'
+  'Flexible payment: Pay full (₦30,000) or start with 70% (₦21,000)',
+  'Active 24/7 Support tutor to guide you through the program',
+  'Join over 260 builders in our community',
 ]
 
 export function PricingSection() {
   // This is the ONLY register button that goes to the registration page
   const router = useRouter()
+  const [paymentPlan, setPaymentPlan] = useState<PaymentPlan>('full')
+
   const handleRegisterClick = () => {
+    const queryParams = new URLSearchParams()
+    queryParams.set('plan', paymentPlan)
+
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search)
       const detected = extractSourceFromParams(params)
       const stored = sessionStorage.getItem('c2b_source') || localStorage.getItem('c2b_source')
-      const source = (detected && detected !== 'direct') ? detected : stored
+      const source = detected && detected !== 'direct' ? detected : stored
       if (source) {
-        router.push(`/registration?sources=${encodeURIComponent(source)}`)
-        return
+        queryParams.set('sources', source)
       }
     }
-    router.push('/registration')
+    router.push(`/registration?${queryParams.toString()}`)
   }
+
+  const isPartial = paymentPlan === '70%'
 
   return (
     <section className="border-y border-line bg-[#fcfcff]" id="pricing">
@@ -250,20 +427,57 @@ export function PricingSection() {
           <h2 className="display mt-5 text-[31px] leading-none text-ink sm:text-[39px]">Get Started with our Recommended Plan</h2>
           <p className="muted-copy mt-4">Master modern AI development workflows and build real applications</p>
         </div>
-        <article className="relative mx-auto mt-10 max-w-[360px] rounded-2xl border-2 border-[#080981] bg-white p-5 shadow-[0_18px_40px_rgba(23,18,198,.12)] sm:p-6">
+        <article className="relative mx-auto mt-10 max-w-[380px] rounded-2xl border-2 border-[#080981] bg-white p-5 shadow-[0_18px_40px_rgba(23,18,198,.12)] sm:p-6">
           <span className="absolute -right-1 -top-3 rounded-full bg-lemon px-3 py-1 text-[6px] font-black uppercase tracking-wider text-ink">
-            Build your first web app with AI
+            Build your first Mobile App with AI
           </span>
           <p className="text-[9px] font-black uppercase tracking-wider text-[#080981]">comprehensive track</p>
           <h3 className="mt-3 text-[22px] font-bold tracking-[-0.04em]">Registration</h3>
-          <div className="mt-3 flex items-end gap-2">
-            <span className="text-[28px] font-black tracking-[-0.06em]">{BOOTCAMP_PRICE_LABEL}</span>
-            <span className="mb-1 text-[10px] text-muted">one-time payment</span>
+
+          {/* Pay Full / Pay 70% Tab Switcher */}
+          <div className="mt-4 grid grid-cols-2 rounded-xl bg-lavender p-1" role="tablist" aria-label="Payment Plan">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!isPartial}
+              onClick={() => setPaymentPlan('full')}
+              className={`cursor-pointer rounded-lg py-2 text-[11px] font-bold transition ${
+                !isPartial
+                  ? 'bg-[#090BC2] text-white shadow-sm'
+                  : 'text-ink/70 hover:text-ink'
+              }`}
+            >
+              Pay Full
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isPartial}
+              onClick={() => setPaymentPlan('70%')}
+              className={`cursor-pointer rounded-lg py-2 text-[11px] font-bold transition ${
+                isPartial
+                  ? 'bg-[#090BC2] text-white shadow-sm'
+                  : 'text-ink/70 hover:text-ink'
+              }`}
+            >
+              Pay 70%
+            </button>
           </div>
-          <div className="mt-1 flex items-center gap-1.5">
-            <span className="text-[10px] text-muted">Secure checkout via Bachs</span>
+
+          <div className="mt-4 flex items-end gap-2">
+            <span className="text-[28px] font-black tracking-[-0.06em]">
+              {isPartial ? BOOTCAMP_PARTIAL_PRICE_LABEL : BOOTCAMP_PRICE_LABEL}
+            </span>
+            <span className="mb-1 text-[10px] text-muted">
+              {isPartial ? `70% deposit (${BOOTCAMP_BALANCE_LABEL} balance later)` : 'one-time full payment'}
+            </span>
           </div>
-          <p className="mt-2 text-[10px] text-muted">Complete 2-week cohort immersion with full mentor guidance.</p>
+
+          <p className="mt-2 text-[10px] text-muted">
+            {isPartial
+              ? 'Secure your seat now with 70% and complete the remaining 30% during the cohort.'
+              : 'Complete 4-week cohort immersion with full mentor guidance.'}
+          </p>
           <ul className="mt-6 space-y-3">
             {benefits.map((benefit) => (
               <li key={benefit} className="flex gap-2 text-[10px] leading-4 text-ink">
@@ -277,7 +491,7 @@ export function PricingSection() {
             onClick={handleRegisterClick}
             className="primary-button mt-6 w-full cursor-pointer font-black text-center"
           >
-            Register Now →
+            {isPartial ? `Pay 70% (${BOOTCAMP_PARTIAL_PRICE_LABEL})` : `Register Now (${BOOTCAMP_PRICE_LABEL})`}
           </button>
         </article>
       </div>
@@ -363,9 +577,9 @@ export function TeamSection() {
 }
 
 const faqs = [
-  ['Do I need any previous coding knowledge?', 'No. The bootcamp is designed for complete beginners starting from scratch. You will learn how to architect web products, steer AI agents, and understand the code they generate.'],
-  ['What tools will we use?', 'We use a focused, beginner-friendly toolkit: Antigravity Agent, Claude, Stitch, Firebase, Git, and cloud deployment platforms. You will leave with a repeatable web development workflow, not a pile of disconnected tools.'],
-  ['Will my web app actually get deployed and published live?', 'Yes. You will deploy a live, production-grade web application with a live public URL accessible on both mobile and desktop browsers.'],
+  ['Do I need any previous coding knowledge?', 'No. The bootcamp is designed for complete beginners starting from scratch. You will learn how to architect Mobile products, steer AI agents, and understand the code they generate.'],
+  ['What tools will we use?', 'We use a focused, beginner-friendly toolkit: Antigravity Agent, Claude, Stitch, Firebase. You will leave with a repeatable Mobile development workflow, not a pile of disconnected tools.'],
+  ['Will my Mobile app actually get deployed and published live?', 'Yes. You will have aproduction-grade Mobile application with an APK you can try on your device or even publish to the Google Play Store. You will also have a repeatable workflow for future Mobile projects.'],
   ['Will there be 24/7 Technical Services Support?', 'You will have access to the community, recorded walkthroughs, and direct debugging support throughout the immersion so you are never left alone with a blocker.'],
 ]
 
@@ -381,20 +595,20 @@ export function CtaBanner() {
       <div className="noise relative mx-auto max-w-[1300px] overflow-hidden rounded-2xl bg-[url('/ctabanner.png')] bg-[#080981] bg-cover bg-center bg-no-repeat px-6 py-16 text-center text-white sm:px-12">
         <div className="relative">
           <h2 className="display text-[31px] leading-[.95] sm:text-[42px]">
-            Stop dreaming about your web app.<br />
-            <span className="font-sans font-black tracking-[-.06em]">Start shipping it.</span>
+            Stop dreaming about your Mobile App.<br />
+            <span className="font-sans font-black tracking-[-.06em]">Start shipping it</span>
           </h2>
           <p className="mx-auto mt-5 max-w-md text-[11px] leading-5 text-white/75">
-            Join 378+ builders in the upcoming Chat2Build Bootcamp commencing November 22, 2026 and launch your software into real production.
+            Join 378+ builders in the upcoming Chat2Build Bootcamp commencing December 07, 2026 and launch your software into real production.
           </p>
           <button
             type="button"
             onClick={scrollToPricing}
             className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-md bg-lemon px-5 py-3 text-[11px] font-black text-[#080981] transition hover:-translate-y-0.5 shadow-md"
           >
-            Register Now →
+            Register Now
           </button>
-          <p className="mt-5 text-[9px] text-white/60">♙ Guaranteed Technical Support until your web app is live.</p>
+          <p className="mt-5 text-[9px] text-white/60">♙ Guaranteed Technical Support until your mobile app is live.</p>
         </div>
       </div>
     </section>
@@ -402,40 +616,5 @@ export function CtaBanner() {
 }
 
 export function Footer() {
-  return <footer className="bg-white pb-8"><div className="shell grid gap-10 border-b border-line pb-10 pt-5 sm:grid-cols-[1.5fr_1fr_1fr] sm:gap-16"><div><Logo /><p className="mt-4 max-w-xs text-[10px] leading-5 text-muted">Chat2Build helps in empowering non-programmers and domain experts to build, launch, and publish production-ready web applications with AI.</p><div className="mt-4 flex gap-3 text-[11px] text-muted"><a href="#top" aria-label="X">𝕏</a><a href="#top" aria-label="Facebook">◉</a><a href="#top" aria-label="LinkedIn">in</a><a href="#top" aria-label="Instagram">◎</a></div></div><div><h3 className="text-[10px] font-bold uppercase tracking-[.1em] text-[#080981]">Product</h3><div className="mt-4 space-y-3 text-[10px] text-muted"><a className="block hover:text-ink" href="#roadmap">Curriculum Overview</a><a className="block hover:text-ink" href="#roadmap">2-Week Web App Roadmap</a><a className="block hover:text-ink" href="#features">Features</a><a className="block hover:text-ink" href="#faq">FAQs</a></div></div><div><h3 className="text-[10px] font-bold uppercase tracking-[.1em] text-[#080981]">Resources &amp; Legal</h3><div className="mt-4 space-y-3 text-[10px] text-muted"><a className="block hover:text-ink" href="#faq">Student FAQ</a><a className="block hover:text-ink" href="#top">Terms of Service</a><a className="block hover:text-ink" href="#top">Privacy Policy</a><a className="block hover:text-ink" href="#top">Blog</a></div></div></div><div className="shell flex flex-col justify-between gap-3 pt-6 text-[9px] text-muted sm:flex-row"><span>© 2026 Chat2Build Bootcamp. All rights reserved.</span><span>Crafted by Usman Mubarak.</span></div></footer>
-}
-export function GetTheAppSection() {
-  const badge = 'inline-flex items-center gap-3 rounded-xl bg-ink px-5 py-3 text-white transition hover:-translate-y-0.5 shadow-md'
-  return (
-    <section className="bg-white" id="get-the-app">
-      <div className="shell section-space">
-        <div className="mx-auto max-w-2xl text-center">
-          <SectionLabel yellow>get the app</SectionLabel>
-          <h2 className="display mt-5 text-[31px] leading-none text-ink sm:text-[39px]">Learn on the Chat2Build mobile app</h2>
-          <p className="muted-copy mx-auto mt-4 max-w-md">Join live classes and watch recorded videos at your own pace, right from your phone.</p>
-        </div>
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          {PLAY_STORE_URL ? (
-            <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className={badge}>
-              <span className="text-left leading-tight"><span className="block text-[9px] uppercase tracking-wider text-white/70">Get it on</span><span className="block text-[14px] font-bold">Google Play</span></span>
-            </a>
-          ) : (
-            <span className={`${badge} opacity-60`}>
-              <span className="text-left leading-tight"><span className="block text-[9px] uppercase tracking-wider text-white/70">Coming soon</span><span className="block text-[14px] font-bold">Google Play</span></span>
-            </span>
-          )}
-          {APP_STORE_URL ? (
-            <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className={badge}>
-              <span className="text-left leading-tight"><span className="block text-[9px] uppercase tracking-wider text-white/70">Download on the</span><span className="block text-[14px] font-bold">App Store</span></span>
-            </a>
-          ) : (
-            <span className={`${badge} opacity-60`}>
-              <span className="text-left leading-tight"><span className="block text-[9px] uppercase tracking-wider text-white/70">Coming soon</span><span className="block text-[14px] font-bold">App Store</span></span>
-            </span>
-          )}
-        </div>
-        <p className="mt-4 text-center text-[10px] text-muted">Register and pay below to get your login and access to the student group.</p>
-      </div>
-    </section>
-  )
+  return <footer className="bg-white pb-8"><div className="shell grid gap-10 border-b border-line pb-10 pt-5 sm:grid-cols-[1.5fr_1fr_1fr] sm:gap-16"><div><Logo /><p className="mt-4 max-w-xs text-[10px] leading-5 text-muted">Chat2Build helps in empowering non-programmers and domain experts to build, launch, and publish production-ready Web and Mobile applications with AI.</p><div className="mt-4 flex gap-3 text-[11px] text-muted"><a href="#top" aria-label="X">𝕏</a><a href="#top" aria-label="Facebook">◉</a><a href="#top" aria-label="LinkedIn">in</a><a href="#top" aria-label="Instagram">◎</a></div></div><div><h3 className="text-[10px] font-bold uppercase tracking-[.1em] text-[#080981]">Product</h3><div className="mt-4 space-y-3 text-[10px] text-muted"><a className="block hover:text-ink" href="#roadmap">Curriculum Overview</a><a className="block hover:text-ink" href="#roadmap">4-Week Mobile App Roadmap</a><a className="block hover:text-ink" href="#features">Features</a><a className="block hover:text-ink" href="#faq">FAQs</a></div></div><div><h3 className="text-[10px] font-bold uppercase tracking-[.1em] text-[#080981]">Resources &amp; Legal</h3><div className="mt-4 space-y-3 text-[10px] text-muted"><a className="block hover:text-ink" href="#faq">Student FAQ</a><a className="block hover:text-ink" href="#top">Terms of Service</a><a className="block hover:text-ink" href="#top">Privacy Policy</a><a className="block hover:text-ink" href="#top">Blog</a></div></div></div><div className="shell flex flex-col justify-between gap-3 pt-6 text-[9px] text-muted sm:flex-row"><span>© 2026 Chat2Build Bootcamp. All rights reserved.</span><span>Crafted by Usman Mubarak.</span></div></footer>
 }

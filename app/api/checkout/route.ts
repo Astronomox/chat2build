@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { normalizeSource } from '../../lib/constants'
+import {
+  normalizeSource,
+  normalizePaymentPlan,
+  BOOTCAMP_PRICE_NGN,
+  BOOTCAMP_PARTIAL_PRICE_NGN,
+  BOOTCAMP_BALANCE_NGN,
+} from '../../lib/constants'
 
 export async function POST(req: NextRequest) {
   try {
@@ -7,6 +13,9 @@ export async function POST(req: NextRequest) {
     const name = (body.fullname || body.name || '').trim()
     const email = (body.email || '').trim().toLowerCase()
     const phone = (body.phone_number || body.phone || '').trim()
+    const paymentPlan = normalizePaymentPlan(body.payment_plan || body.paymentPlan || body.plan)
+    const amountNgn = paymentPlan === '70%' ? BOOTCAMP_PARTIAL_PRICE_NGN : BOOTCAMP_PRICE_NGN
+    const balanceNgn = paymentPlan === '70%' ? BOOTCAMP_BALANCE_NGN : 0
 
     if (!email || !email.includes('@')) {
       return NextResponse.json({ error: 'Please provide a valid email address.' }, { status: 400 })
@@ -45,11 +54,12 @@ export async function POST(req: NextRequest) {
         '[Bachs Checkout] Warning: BACHS_API_KEY is not defined in environment variables. Providing demo redirect for preview. Add your Bachs secret key (sk_live_... or sk_sandbox_...) to .env.local to activate live payments.'
       )
       const demoId = 'chk_demo_' + Date.now()
-      const demoUrl = `/welcome?demo=true&checkout_id=${demoId}&name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&phone=${encodeURIComponent(phone || '')}`
+      const demoUrl = `/welcome?demo=true&checkout_id=${demoId}&name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&phone=${encodeURIComponent(phone || '')}&plan=${encodeURIComponent(paymentPlan)}`
       return NextResponse.json({
         success: true,
         checkout_url: demoUrl,
         checkout_id: demoId,
+        payment_plan: paymentPlan,
         demo: true,
       })
     }
@@ -62,17 +72,20 @@ export async function POST(req: NextRequest) {
     const payload: Record<string, any> = {
       pricing: {
         currency: 'NGN',
-        amount: '30000.00',
+        amount: `${amountNgn}.00`,
       },
       customer: {
         name: name.trim(),
         email: email.trim().toLowerCase(),
       },
-      success_url: `${publicOrigin}/welcome?checkout_id={checkout_id}`,
-      cancel_url: `${publicOrigin}/registration`,
+      success_url: `${publicOrigin}/welcome?checkout_id={checkout_id}&plan=${encodeURIComponent(paymentPlan)}`,
+      cancel_url: `${publicOrigin}/registration?plan=${encodeURIComponent(paymentPlan)}`,
       metadata: {
-        product: 'Chat2Build 2-Week AI Bootcamp',
-        amount_ngn: '30000',
+        product: 'Chat2Build 4-Week AI Mobile App Bootcamp',
+        program: 'mobile_app_dev',
+        payment_plan: paymentPlan,
+        amount_ngn: String(amountNgn),
+        balance_ngn: String(balanceNgn),
         student_name: name.trim(),
         student_email: email.trim(),
         student_phone: phone?.trim() || '',

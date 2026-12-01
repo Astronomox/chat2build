@@ -1,17 +1,9 @@
 import { Resend } from 'resend'
 import nodemailer from 'nodemailer'
 import {
-  WHATSAPP_COMMUNITY_URL,
-  WHATSAPP_GROUP_URL,
   ASSISTANT_PHONE,
   ASSISTANT_DIGITS,
 } from './constants'
-
-export { WHATSAPP_COMMUNITY_URL, WHATSAPP_GROUP_URL }
-
-export function getWhatsAppCommunityUrl(): string {
-  return WHATSAPP_COMMUNITY_URL
-}
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY?.trim() || ''
 const resendClient = RESEND_API_KEY ? new Resend(RESEND_API_KEY) : null
@@ -34,22 +26,24 @@ function getSmtpTransporter() {
   return null
 }
 
+function buildAssistantWaLink(name: string, email: string, checkoutId?: string): string {
+  const text = `Hi Chat2Build Admin! My name is ${name} (${email}). I just paid for the Chat2Build 4-Week Mobile App Bootcamp.${checkoutId ? ` Ref: ${checkoutId}` : ''} Please add me to the student group.`
+  return `https://wa.me/${ASSISTANT_DIGITS}?text=${encodeURIComponent(text)}`
+}
+
 export async function sendWelcomeEmail({
   to,
   name,
-  customCommunityUrl,
+  checkoutId,
 }: {
   to: string
   name: string
   checkoutId?: string
   customCommunityUrl?: string
 }) {
-  const subject = 'Welcome to Chat2Build 2-Week AI Bootcamp! 🎉 [Join the WhatsApp Community]'
+  const subject = 'Welcome to Chat2Build 4-Week Mobile App Bootcamp! [Message Our Admin]'
   const cleanName = name || 'Builder'
-  const communityUrl = customCommunityUrl || getWhatsAppCommunityUrl()
-  const assistantWaLink = `https://wa.me/${ASSISTANT_DIGITS}?text=${encodeURIComponent(
-    `Hi Chat2Build Assistant! My name is ${cleanName} (${to}). I just paid for the Chat2Build Bootcamp.`
-  )}`
+  const assistantWaLink = buildAssistantWaLink(cleanName, to, checkoutId)
 
   const html = `
     <!DOCTYPE html>
@@ -78,39 +72,39 @@ export async function sendWelcomeEmail({
       <body>
         <div class="container">
           <span class="badge">Chat2Build • Payment Confirmed</span>
-          <h1>Welcome to Chat2Build, ${cleanName}! 🚀</h1>
+          <h1>Welcome to Chat2Build, ${cleanName}!</h1>
           <p>
-            Congratulations! Your registration for the upcoming <strong>Chat2Build 2-Week AI Bootcamp</strong> is confirmed. Over the next 2 weeks, you will learn how to turn ideas into fully functional, production-ready web applications using cutting-edge AI agent workflows.
+            Congratulations! Your registration for the upcoming <strong>Chat2Build 4-Week AI Mobile App Bootcamp</strong> is confirmed. Over the next 4 weeks, you will learn how to design, build with Flutter, test, and publish real mobile apps using cutting-edge AI agent workflows.
           </p>
 
           <div class="action-card">
-            <h2>Join Our Official WhatsApp Community 💬</h2>
+            <h2>Message Our Admin to Join the Student Group</h2>
             <p>
-              All live class links, assignments, lecture slides, announcements, and direct mentor Q&amp;A are hosted inside our private WhatsApp community group.
+              To get verified and added to the private student cohort group (where live class links, lecture recordings, and mentor Q&amp;A happen), please message our Virtual Assistant / Admin directly on WhatsApp.
             </p>
-            <a href="${communityUrl}" target="_blank" rel="noopener noreferrer" class="btn">
-              👉 Click Here to Join WhatsApp Community
+            <a href="${assistantWaLink}" target="_blank" rel="noopener noreferrer" class="btn">
+              Message Our Admin on WhatsApp →
             </a>
           </div>
 
           <div class="steps-card">
             <h3>Quick Next Steps:</h3>
             <ul>
-              <li><strong>Join the WhatsApp Community:</strong> Click the button above to enter the group right away.</li>
-              <li><strong>Introduce Yourself:</strong> Let your fellow builders know your name and what you want to build.</li>
-              <li><strong>Commencement Date:</strong> Classes officially kick off on <strong>November 22, 2026</strong>.</li>
+              <li><strong>Message Our Admin on WhatsApp:</strong> Click the button above (or message <strong>${ASSISTANT_PHONE}</strong>) with your name and payment receipt so we can add you to the student group.</li>
+              <li><strong>Get Your Setup Kit:</strong> Once added, you will receive the software setup guide for Flutter, Firebase, Stitch, and AI agents.</li>
+              <li><strong>Commencement Date:</strong> Classes officially kick off on <strong>December 07, 2026</strong>.</li>
             </ul>
           </div>
 
           <div class="assistant-box">
-            <strong>Need any help getting in?</strong><br>
-            If you encounter any issues joining the group, message our Virtual Assistant directly on WhatsApp at
+            <strong>Need any help?</strong><br>
+            Message our Virtual Assistant directly on WhatsApp at
             <a href="${assistantWaLink}" style="color: #080981; font-weight: bold;">${ASSISTANT_PHONE}</a> or email <a href="mailto:customersupport@chat2build.pro" style="color: #080981;">customersupport@chat2build.pro</a>.
           </div>
 
           <div class="footer">
             © 2026 Chat2Build Bootcamp. All rights reserved.<br>
-            Empowering builders to ship real applications with AI.
+            Empowering builders to ship real mobile applications with AI.
           </div>
         </div>
       </body>
@@ -120,13 +114,13 @@ export async function sendWelcomeEmail({
   const text = `
 Welcome to Chat2Build, ${cleanName}!
 
-Congratulations! Your registration for the upcoming Chat2Build 2-Week AI Bootcamp is officially confirmed.
+Congratulations! Your registration for the upcoming Chat2Build 4-Week AI Mobile App Bootcamp is officially confirmed.
 
-NEXT STEP: JOIN OUR OFFICIAL WHATSAPP COMMUNITY
-Please join our official WhatsApp group right away to get access to all class schedules, live session links, assignments, and mentor support:
-${communityUrl}
+NEXT STEP: MESSAGE OUR ADMIN ON WHATSAPP TO GET ADDED TO THE STUDENT GROUP
+Please message our Virtual Assistant / Admin on WhatsApp (${ASSISTANT_PHONE}) with your payment receipt so we can add you to the private cohort group:
+${assistantWaLink}
 
-If you need any help, message our Virtual Assistant on WhatsApp at ${ASSISTANT_PHONE} or reply to this email.
+Classes officially kick off on December 07, 2026.
 
 See you in class!
 The Chat2Build Team
@@ -172,22 +166,21 @@ The Chat2Build Team
     }
   }
 
-  console.log(`[Email Mock] Welcome email logged for ${to}:`, { subject, communityUrl })
+  console.log(`[Email Mock] Welcome email logged for ${to}:`, { subject, assistantWaLink })
   return { success: true, mocked: true }
 }
 
 export async function sendSlackInviteEmail({
   to,
   name,
-  customInviteUrl,
 }: {
   to: string
   name: string
   customInviteUrl?: string
 }) {
-  const subject = 'Your Chat2Build WhatsApp Community Invitation 🚀'
+  const subject = 'Action Required: Message Chat2Build Admin to Join Your Cohort'
   const cleanName = name || 'Builder'
-  const inviteUrl = customInviteUrl || getWhatsAppCommunityUrl()
+  const assistantWaLink = buildAssistantWaLink(cleanName, to)
 
   const html = `
     <!DOCTYPE html>
@@ -207,17 +200,17 @@ export async function sendSlackInviteEmail({
       </head>
       <body>
         <div class="container">
-          <span class="badge">Chat2Build • WhatsApp Community</span>
-          <h1>Join Your Cohort on WhatsApp! 💬</h1>
+          <span class="badge">Chat2Build • Cohort Onboarding</span>
+          <h1>Get Added to Your Cohort on WhatsApp</h1>
           <p>
             Hello ${cleanName},<br><br>
-            Your enrollment in Chat2Build Bootcamp is active. You are invited to join the official private student WhatsApp community group.
+            Your enrollment in Chat2Build Bootcamp is active. Please message our Virtual Assistant / Admin on WhatsApp so we can verify your seat and add you to the private student cohort group.
           </p>
 
           <div class="action-card">
-            <h2 style="margin: 0 0 10px 0; color: #090BC2;">Official WhatsApp Community Link</h2>
-            <p style="margin: 0 0 16px 0; color: #555;">Click the button below to join the group, receive class schedules, and connect with mentors:</p>
-            <a href="${inviteUrl}" target="_blank" rel="noopener noreferrer" class="btn">Join WhatsApp Community →</a>
+            <h2 style="margin: 0 0 10px 0; color: #090BC2;">Message Our Admin on WhatsApp</h2>
+            <p style="margin: 0 0 16px 0; color: #555;">Tap below to message our Virtual Assistant (${ASSISTANT_PHONE}) and get added immediately:</p>
+            <a href="${assistantWaLink}" target="_blank" rel="noopener noreferrer" class="btn">Message Admin on WhatsApp →</a>
           </div>
 
           <div class="footer">
@@ -233,11 +226,9 @@ export async function sendSlackInviteEmail({
 Hello ${cleanName},
 
 Your enrollment in Chat2Build Bootcamp is active!
-Click the link below to join the official private WhatsApp community:
+Please message our Virtual Assistant / Admin on WhatsApp (${ASSISTANT_PHONE}) so we can add you to the private student cohort group:
 
-${inviteUrl}
-
-Once inside, introduce yourself to the group and get ready for classes!
+${assistantWaLink}
 
 Chat2Build Team
 `
@@ -253,13 +244,13 @@ Chat2Build Team
         text,
       })
       if (resendRes.error) {
-        console.error('[Resend Error] Failed to send WhatsApp community invite email:', resendRes.error)
+        console.error('[Resend Error] Failed to send onboarding email:', resendRes.error)
       } else {
-        console.log(`[Resend] WhatsApp community invite email sent to ${to}, id: ${resendRes.data?.id}`)
+        console.log(`[Resend] Onboarding email sent to ${to}, id: ${resendRes.data?.id}`)
         return { success: true, id: resendRes.data?.id }
       }
     } catch (resendErr) {
-      console.error('[Resend Exception] WhatsApp community invite email failed:', resendErr)
+      console.error('[Resend Exception] Onboarding email failed:', resendErr)
     }
   }
 
@@ -274,14 +265,14 @@ Chat2Build Team
         text,
         html,
       })
-      console.log(`[SMTP] WhatsApp community invite email sent to ${to}`)
+      console.log(`[SMTP] Onboarding email sent to ${to}`)
       return { success: true }
     } catch (err) {
-      console.error('[SMTP Error] Failed to send invite email:', err)
+      console.error('[SMTP Error] Failed to send onboarding email:', err)
       return { success: false, error: err }
     }
   }
 
-  console.log(`[Email Mock] WhatsApp community invite email logged for ${to}:`, { subject, inviteUrl })
+  console.log(`[Email Mock] Onboarding email logged for ${to}:`, { subject, assistantWaLink })
   return { success: true, mocked: true }
 }

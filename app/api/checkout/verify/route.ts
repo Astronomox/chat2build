@@ -10,6 +10,12 @@ import {
   updateDoc,
 } from 'firebase/firestore'
 import { sendWelcomeEmail } from '../../../lib/email'
+import {
+  normalizePaymentPlan,
+  BOOTCAMP_PRICE_NGN,
+  BOOTCAMP_PARTIAL_PRICE_NGN,
+  BOOTCAMP_BALANCE_NGN,
+} from '../../../lib/constants'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,7 +23,8 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url)
   const checkoutId = searchParams.get('checkout_id') || searchParams.get('reference')
-  return handleVerification(checkoutId)
+  const plan = searchParams.get('plan') || undefined
+  return handleVerification(checkoutId, { paymentPlan: plan })
 }
 
 export async function POST(req: NextRequest) {
@@ -33,7 +40,7 @@ export async function POST(req: NextRequest) {
 
 async function handleVerification(
   checkoutId: string | null,
-  studentData?: { name?: string; email?: string; phone?: string }
+  studentData?: { name?: string; email?: string; phone?: string; paymentPlan?: string }
 ) {
   if (!checkoutId) {
     return NextResponse.json(
@@ -52,6 +59,8 @@ async function handleVerification(
   if (isDemo) {
     // Development / demo mode when testing without a live Bachs key
     console.log(`[Bachs Verify] Demo mode verification for session: ${checkoutId}`)
+    const demoPlan = normalizePaymentPlan(studentData?.paymentPlan)
+    const demoAmount = demoPlan === '70%' ? BOOTCAMP_PARTIAL_PRICE_NGN : BOOTCAMP_PRICE_NGN
     isPaid = true
     sessionData = {
       checkout_id: checkoutId,
@@ -60,7 +69,8 @@ async function handleVerification(
         student_name: studentData?.name || 'Demo Student',
         student_email: studentData?.email || 'demo@chat2build.pro',
         student_phone: studentData?.phone || '09139249580',
-        amount_ngn: '30000',
+        payment_plan: demoPlan,
+        amount_ngn: String(demoAmount),
       },
       customer: {
         name: studentData?.name || 'Demo Student',
@@ -142,6 +152,17 @@ async function handleVerification(
   const studentEmail = (meta.student_email || cust.email || studentData?.email || '').toLowerCase().trim()
   const studentPhone = meta.student_phone || cust.phone_number || studentData?.phone || ''
 
+  // Determine payment plan ('full' vs '70%') from verified Bachs metadata or paid amount
+  const rawPlan = meta.payment_plan || studentData?.paymentPlan
+  const rawAmount = Number(meta.amount_ngn || sessionData?.pricing?.amount || sessionData?.amount || 0)
+  const paymentPlan = rawPlan
+    ? normalizePaymentPlan(rawPlan)
+    : rawAmount > 0 && rawAmount < BOOTCAMP_PRICE_NGN
+    ? '70%'
+    : 'full'
+  const paidAmount = paymentPlan === '70%' ? BOOTCAMP_PARTIAL_PRICE_NGN : BOOTCAMP_PRICE_NGN
+  const remainingBalance = paymentPlan === '70%' ? BOOTCAMP_BALANCE_NGN : 0
+
   try {
     // 1. Check if this checkout_id is already recorded to prevent duplicate entries
     const regRef = collection(db, 'registrations')
@@ -162,7 +183,10 @@ async function handleVerification(
         fullname: studentName,
         email: studentEmail,
         phone_number: studentPhone,
-        amount: 30000,
+        program: meta.program || 'mobile_app_dev',
+        amount: paidAmount,
+        balance: remainingBalance,
+        payment_plan: paymentPlan, // 'full' or '70%'
         currency: 'NGN',
         status: 'paid',
         payment_confirmed: true,

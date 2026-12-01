@@ -10,6 +10,12 @@ import {
   updateDoc,
 } from 'firebase/firestore'
 import { sendWelcomeEmail } from '../../../lib/email'
+import {
+  normalizePaymentPlan,
+  BOOTCAMP_PRICE_NGN,
+  BOOTCAMP_PARTIAL_PRICE_NGN,
+  BOOTCAMP_BALANCE_NGN,
+} from '../../../lib/constants'
 
 export async function POST(req: NextRequest) {
   try {
@@ -34,6 +40,16 @@ export async function POST(req: NextRequest) {
       const studentEmail = (meta.student_email || cust.email || '').toLowerCase().trim()
       const studentPhone = meta.student_phone || cust.phone_number || ''
 
+      const rawPlan = meta.payment_plan
+      const rawAmount = Number(meta.amount_ngn || data?.pricing?.amount || data?.amount || 0)
+      const paymentPlan = rawPlan
+        ? normalizePaymentPlan(rawPlan)
+        : rawAmount > 0 && rawAmount < BOOTCAMP_PRICE_NGN
+        ? '70%'
+        : 'full'
+      const paidAmount = paymentPlan === '70%' ? BOOTCAMP_PARTIAL_PRICE_NGN : BOOTCAMP_PRICE_NGN
+      const remainingBalance = paymentPlan === '70%' ? BOOTCAMP_BALANCE_NGN : 0
+
       if (checkoutId) {
         try {
           const regRef = collection(db, 'registrations')
@@ -46,7 +62,10 @@ export async function POST(req: NextRequest) {
               fullname: studentName,
               email: studentEmail,
               phone_number: studentPhone,
-              amount: 30000,
+              program: meta.program || 'mobile_app_dev',
+              amount: paidAmount,
+              balance: remainingBalance,
+              payment_plan: paymentPlan, // 'full' or '70%'
               currency: 'NGN',
               status: 'paid',
               payment_confirmed: true,
@@ -56,7 +75,7 @@ export async function POST(req: NextRequest) {
               welcomeEmailSent: false,
               createdAt: serverTimestamp(),
               verifiedAt: serverTimestamp(),
-              source: 'bachs_webhook',
+              source: meta.source || 'bachs_webhook',
             })
 
             console.log(`[Bachs Webhook] Payment confirmed and saved to DB for ${studentEmail}`)

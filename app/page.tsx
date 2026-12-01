@@ -1,4 +1,4 @@
-import { AudienceSection, CtaBanner, FaqSection, Footer, GetTheAppSection, Header, Hero, LearningSection, PricingSection, RoadmapSection, TeamSection } from './components/site'
+import { AudienceSection, CtaBanner, FaqSection, Footer, Header, Hero, LearningSection, PricingSection, RoadmapSection, TeamSection } from './components/site'
 import { WhatsAppSupport } from './components/WhatsApp'
 
 export default function HomePage() {
@@ -9,7 +9,6 @@ export default function HomePage() {
       <LearningSection />
       <RoadmapSection />
       <AudienceSection />
-      <GetTheAppSection />
       <PricingSection />
       <TeamSection />
       <FaqSection />

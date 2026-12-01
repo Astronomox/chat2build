@@ -6,21 +6,25 @@ import { WhatsAppSupport } from '../components/WhatsApp'
 import {
   ASSISTANT_PHONE,
   BOOTCAMP_PRICE_LABEL,
+  BOOTCAMP_PARTIAL_PRICE_LABEL,
+  BOOTCAMP_BALANCE_LABEL,
   extractSourceFromParams,
   normalizeSource,
+  normalizePaymentPlan,
+  type PaymentPlan,
 } from '../lib/constants'
 
 const perks = [
-  'Bootcamp commencement date: November 22, 2026',
-  'Guaranteed 2-week intensive bootcamp immersion',
+  'Bootcamp commencement date: December 07, 2026',
+  'Guaranteed 4-week intensive bootcamp immersion',
   'Weekly 3 days live mentor Q&A & live architecture teardowns',
-  'Build real web apps with modern AI tools & agents',
-  'Step-by-step web app deployment and setting up your S.E.O',
+  'Build real mobile apps with Flutter & modern AI tools & agents',
+  'Step-by-step Mobile App development and publishing on Playstore and App Store',
   'Direct 1-on-1 code debugging & 24/7 technical tutor support',
-  'Live classes and recorded videos on the Chat2Build mobile app',
+  'Live classes and recorded videos on the Chat2Build website',
   'Access to private student builder community & official WhatsApp group',
   'Lifetime access to recorded classes and curriculum updates',
-  'One-time payment of ₦30,000, no recurring charges',
+  'Flexible payment: Pay Full (₦30,000) or Pay 70% (₦21,000)',
 ]
 
 function RegistrationContent() {
@@ -30,12 +34,23 @@ function RegistrationContent() {
   const [fullname, setFullname] = useState('')
   const [email, setEmail] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
+  const [paymentPlan, setPaymentPlan] = useState<PaymentPlan>(() =>
+    normalizePaymentPlan(searchParams.get('plan'))
+  )
   const [loading, setLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [redirectUrl, setRedirectUrl] = useState('')
   const [campaignSource, setCampaignSource] = useState('direct')
 
+  const isPartial = paymentPlan === '70%'
+  const activePriceLabel = isPartial ? BOOTCAMP_PARTIAL_PRICE_LABEL : BOOTCAMP_PRICE_LABEL
+
   useEffect(() => {
+    const paramPlan = searchParams.get('plan')
+    if (paramPlan) {
+      setPaymentPlan(normalizePaymentPlan(paramPlan))
+    }
+
     const detected = extractSourceFromParams(searchParams)
 
     if (detected && detected !== 'direct') {
@@ -88,6 +103,7 @@ function RegistrationContent() {
           sessionStorage.setItem('c2b_name', cleanName)
           sessionStorage.setItem('c2b_email', cleanEmail)
           sessionStorage.setItem('c2b_phone', cleanPhone)
+          sessionStorage.setItem('c2b_payment_plan', paymentPlan)
         }
       } catch (storageErr) {
         // Non-critical: ignore quota restrictions in private browsing
@@ -108,6 +124,7 @@ function RegistrationContent() {
           fullname: cleanName,
           email: cleanEmail,
           phone_number: cleanPhone,
+          payment_plan: paymentPlan,
           source: finalSource,
           sources: finalSource,
         }),
@@ -148,16 +165,12 @@ function RegistrationContent() {
           </button>
 
           <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold text-emerald-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Secure Checkout via Bachs
-            </span>
             <button
               type="button"
               onClick={() => router.push('/')}
               className="cursor-pointer text-[12px] font-semibold text-muted hover:text-[#090BC2] transition"
             >
-              ← Back
+              Go back
             </button>
           </div>
         </div>
@@ -174,7 +187,7 @@ function RegistrationContent() {
               Register for Chat2Build Bootcamp
             </h1>
             <p className="mt-2 text-[13px] sm:text-[15px] text-muted max-w-2xl">
-              Fill in your details below to secure your seat. After payment you will be added to the student WhatsApp community.
+              Fill in your details below to secure your seat. After payment you will be added to our WhatsApp community.
             </p>
           </div>
 
@@ -190,8 +203,10 @@ function RegistrationContent() {
                     <h2 className="text-[20px] font-bold text-ink mt-0.5">Comprehensive Immersion</h2>
                   </div>
                   <div className="text-right">
-                    <p className="text-[26px] font-black tracking-tight text-[#090BC2]">{BOOTCAMP_PRICE_LABEL}</p>
-                    <p className="text-[10px] text-muted">one-time payment</p>
+                    <p className="text-[26px] font-black tracking-tight text-[#090BC2]">{activePriceLabel}</p>
+                    <p className="text-[10px] text-muted">
+                      {isPartial ? `70% deposit (${BOOTCAMP_BALANCE_LABEL} balance)` : 'one-time full payment'}
+                    </p>
                   </div>
                 </div>
 
@@ -221,11 +236,52 @@ function RegistrationContent() {
                   <div className="flex items-center justify-between border-b border-line pb-4">
                     <div>
                       <h2 className="text-[18px] font-bold text-ink">Student Information</h2>
-                      <p className="text-[11px] text-muted mt-0.5">Please provide your contact details.</p>
+                      <p className="text-[11px] text-muted mt-0.5">Choose your payment option and provide your contact details.</p>
                     </div>
                     <span className="rounded-md bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700 border border-emerald-200">
-                      Pay {BOOTCAMP_PRICE_LABEL}
+                      {isPartial ? `Pay 70% (${activePriceLabel})` : `Pay Full (${activePriceLabel})`}
                     </span>
+                  </div>
+
+                  {/* Pay Full / Pay 70% Tab Switcher */}
+                  <div className="mt-5">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-ink mb-2">
+                      Payment Option
+                    </label>
+                    <div className="grid grid-cols-2 rounded-xl bg-lavender p-1" role="tablist" aria-label="Payment Option">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={!isPartial}
+                        onClick={() => setPaymentPlan('full')}
+                        className={`cursor-pointer rounded-lg py-2.5 px-3 text-center transition ${
+                          !isPartial
+                            ? 'bg-[#090BC2] text-white shadow-sm'
+                            : 'text-ink/70 hover:text-ink'
+                        }`}
+                      >
+                        <span className="block text-[12px] font-black">Pay Full</span>
+                        <span className={`block text-[10px] ${!isPartial ? 'text-white/80' : 'text-muted'}`}>
+                          {BOOTCAMP_PRICE_LABEL} one-time
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={isPartial}
+                        onClick={() => setPaymentPlan('70%')}
+                        className={`cursor-pointer rounded-lg py-2.5 px-3 text-center transition ${
+                          isPartial
+                            ? 'bg-[#090BC2] text-white shadow-sm'
+                            : 'text-ink/70 hover:text-ink'
+                        }`}
+                      >
+                        <span className="block text-[12px] font-black">Pay 70%</span>
+                        <span className={`block text-[10px] ${isPartial ? 'text-white/80' : 'text-muted'}`}>
+                          {BOOTCAMP_PARTIAL_PRICE_LABEL} now &bull; {BOOTCAMP_BALANCE_LABEL} later
+                        </span>
+                      </button>
+                    </div>
                   </div>
 
                   {errorMessage && (
@@ -314,7 +370,11 @@ function RegistrationContent() {
                             </>
                           ) : (
                             <>
-                              <span>Continue to Payment →</span>
+                              <span>
+                                {isPartial
+                                  ? `Pay 70% Deposit (${BOOTCAMP_PARTIAL_PRICE_LABEL})`
+                                  : `Pay Full (${BOOTCAMP_PRICE_LABEL})`}
+                              </span>
                             </>
                           )}
                         </button>

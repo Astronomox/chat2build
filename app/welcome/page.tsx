@@ -4,11 +4,12 @@ import React, { useEffect, useState, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { WhatsAppIcon, WhatsAppSupport } from '../components/WhatsApp'
 import {
-  WHATSAPP_COMMUNITY_URL,
-  WHATSAPP_GROUP_URL,
   ASSISTANT_PHONE,
   ASSISTANT_DIGITS,
   BOOTCAMP_PRICE_LABEL,
+  BOOTCAMP_PARTIAL_PRICE_LABEL,
+  normalizePaymentPlan,
+  type PaymentPlan,
 } from '../lib/constants'
 
 function WelcomeContent() {
@@ -18,79 +19,81 @@ function WelcomeContent() {
   const [studentName, setStudentName] = useState('')
   const [studentEmail, setStudentEmail] = useState('')
   const [studentPhone, setStudentPhone] = useState('')
+  const [paymentPlan, setPaymentPlan] = useState<PaymentPlan>('full')
   const [checkoutId, setCheckoutId] = useState('')
-  const [status, setStatus] = useState<'verifying' | 'verified' | 'pending'>('verifying')
 
   useEffect(() => {
     // Read from query parameters or session storage
     const paramName = searchParams.get('name')
     const paramEmail = searchParams.get('email')
     const paramPhone = searchParams.get('phone')
+    const paramPlan = searchParams.get('plan')
 
     const storedName = typeof window !== 'undefined' ? sessionStorage.getItem('c2b_name') : null
     const storedEmail = typeof window !== 'undefined' ? sessionStorage.getItem('c2b_email') : null
     const storedPhone = typeof window !== 'undefined' ? sessionStorage.getItem('c2b_phone') : null
+    const storedPlan = typeof window !== 'undefined' ? sessionStorage.getItem('c2b_payment_plan') : null
 
     const resolvedName = paramName || storedName || 'Builder'
     const resolvedEmail = paramEmail || storedEmail || ''
     const resolvedPhone = paramPhone || storedPhone || ''
+    const resolvedPlan = normalizePaymentPlan(paramPlan || storedPlan)
 
     setStudentName(resolvedName)
     setStudentEmail(resolvedEmail)
     setStudentPhone(resolvedPhone)
+    setPaymentPlan(resolvedPlan)
 
-    // Server-side Bachs payment confirmation. Group link is only shown after this passes.
+    // Silently record payment in background if checkout_id is present (no blocking UI confirmation)
     const paramCheckout = searchParams.get('checkout_id') || searchParams.get('reference') || ''
     setCheckoutId(paramCheckout)
-    if (!paramCheckout) {
-      setStatus('pending')
-      return
-    }
-    fetch('/api/checkout/verify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        checkout_id: paramCheckout,
-        studentData: { name: resolvedName, email: resolvedEmail, phone: resolvedPhone },
-      }),
-    })
-      .then(async (res) => {
-        const data = await res.json().catch(() => ({}))
-        if (data.verified) {
-          setStatus('verified')
+    if (paramCheckout) {
+      fetch('/api/checkout/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          checkout_id: paramCheckout,
+          studentData: {
+            name: resolvedName,
+            email: resolvedEmail,
+            phone: resolvedPhone,
+            paymentPlan: resolvedPlan,
+          },
+        }),
+      })
+        .then(async (res) => {
+          const data = await res.json().catch(() => ({}))
           const reg = data.registration || {}
           if (reg.fullname) setStudentName(reg.fullname)
           if (reg.email) setStudentEmail(reg.email)
-        } else {
-          setStatus('pending')
-        }
-      })
-      .catch(() => setStatus('pending'))
+        })
+        .catch(() => {})
+    }
+
+    // Trigger Meta Pixel CompleteRegistration & Lead events
+    if (typeof window !== 'undefined' && (window as any).fbq) {
+      try {
+        ;(window as any).fbq('track', 'CompleteRegistration', {
+          content_name: 'Chat2Build Mobile App Bootcamp',
+          status: 'success',
+        })
+        ;(window as any).fbq('track', 'Lead', {
+          content_name: 'Chat2Build Mobile App Bootcamp',
+        })
+      } catch {}
+    }
   }, [searchParams])
 
   useEffect(() => {
     router.prefetch('/')
   }, [router])
 
-  useEffect(() => {
-    if (status !== 'verified') return
-    // Trigger Meta Pixel CompleteRegistration & Lead events on confirmation
-    if (typeof window !== 'undefined' && (window as any).fbq) {
-      try {
-        ;(window as any).fbq('track', 'CompleteRegistration', {
-          content_name: 'Chat2Build Web App Bootcamp',
-          status: 'success',
-        })
-        ;(window as any).fbq('track', 'Lead', {
-          content_name: 'Chat2Build Web App Bootcamp',
-        })
-      } catch (err) {
-        // Non-critical: safe ignore
-      }
-    }
-  }, [status])
+  const isPartial = paymentPlan === '70%'
+  const tuitionLabel = isPartial
+    ? `${BOOTCAMP_PARTIAL_PRICE_LABEL} (70% deposit)`
+    : `${BOOTCAMP_PRICE_LABEL} (full payment)`
 
-  const assistantChatText = `Hi Chat2Build Assistant! My name is ${studentName}. I just paid for the Chat2Build Bootcamp.${checkoutId ? ` Reference: ${checkoutId}` : ''}`
+  const assistantChatText = `Hi Chat2Build Admin! My name is ${studentName}. I just paid (${isPartial ? '70% - ₦21,000' : 'Full - ₦30,000'}) for the Chat2Build 4-Week Mobile App Bootcamp.${studentEmail ? ` Email: ${studentEmail}.` : ''}${checkoutId ? ` Ref: ${checkoutId}` : ''}`
   const assistantWaLink = `https://wa.me/${ASSISTANT_DIGITS}?text=${encodeURIComponent(
     assistantChatText
   )}`
@@ -113,11 +116,7 @@ function WelcomeContent() {
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold text-emerald-700">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              {status === 'verifying'
-                ? 'Confirming payment...'
-                : status === 'verified'
-                  ? 'Payment Confirmed'
-                  : 'Payment Pending'}
+              Registration Complete
             </span>
           </div>
         </div>
@@ -127,11 +126,14 @@ function WelcomeContent() {
       <main className="shell py-12 sm:py-16 flex-1 flex flex-col items-center">
         {/* Celebration Banner */}
         <div className="max-w-3xl w-full text-center">
-          <div className="inline-flex items-center justify-center p-3.5 rounded-2xl bg-lemon/30 text-3xl shadow-sm mb-4">
-            🎉
+          <div className="inline-flex items-center justify-center h-14 w-14 rounded-2xl bg-[#090BC2]/10 text-[#090BC2] shadow-sm mb-4">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
           </div>
           <p className="text-[11px] font-black uppercase tracking-[0.18em] text-[#090BC2]">
-            {status === 'verified' ? `payment confirmed • ${BOOTCAMP_PRICE_LABEL}` : 'confirming your payment'}
+            next step • confirm with admin
           </p>
           <h1 className="display mt-3 text-[34px] sm:text-[46px] leading-[1.08] text-ink font-black">
             Welcome to Chat2Build Bootcamp!
@@ -141,99 +143,54 @@ function WelcomeContent() {
             <strong className="text-ink font-bold">
               {studentName !== 'Builder' ? studentName : ''}
             </strong>
-            ! You have taken the decisive step to build and publish real apps using cutting-edge AI
-            tools.{' '}
-            {status === 'verified'
-              ? 'Your seat in the upcoming cohort is officially reserved.'
-              : 'We are confirming your payment with Bachs.'}
+            ! You have taken the decisive step to build and publish real mobile apps using
+            cutting-edge AI tools. Message our admin on WhatsApp below to get added to the student
+            group right away.
           </p>
-          {/* <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-lemon/50 border border-lemon px-4 py-1.5 text-[12px] font-bold text-[#080981]">
-            <span>🗓️</span>
-            <span>Bootcamp Commences: November 22, 2026</span>
-          </div> */}
         </div>
 
-        {status === 'verifying' && (
-          <div className="mt-10 max-w-2xl w-full soft-card border border-line bg-white p-8 text-center">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#090BC2] border-t-transparent mx-auto" />
-            <p className="mt-3 text-[13px] font-semibold text-muted">Confirming your payment with Bachs...</p>
-          </div>
-        )}
-
-        {status === 'pending' && (
-          <div className="mt-10 max-w-2xl w-full rounded-3xl border-2 border-amber-300 bg-amber-50 p-6 sm:p-8 text-center">
-            <h2 className="text-[20px] sm:text-[24px] font-black text-ink">We could not confirm your payment yet</h2>
-            <p className="mt-2 text-[13px] text-muted leading-relaxed">
-              If you have paid, refresh this page in a minute. If it still does not confirm, message our
-              assistant with your payment reference and we will add you to the group manually.
-            </p>
-            <div className="mt-5 flex flex-col sm:flex-row gap-3 justify-center">
-              <button
-                type="button"
-                onClick={() => window.location.reload()}
-                className="rounded-xl border border-line bg-white px-6 py-3 text-[13px] font-bold text-ink hover:bg-slate-50 transition cursor-pointer"
-              >
-                Refresh
-              </button>
-              <a
-                href={assistantWaLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-xl bg-[#090BC2] px-6 py-3 text-[13px] font-black text-white hover:bg-[#080981] transition"
-              >
-                Message Assistant on WhatsApp
-              </a>
-            </div>
-          </div>
-        )}
-
-        {status === 'verified' && (
-          <>
-        {/* PRIMARY ACTION: Join WhatsApp Community Card */}
+        {/* PRIMARY ACTION: Message Our Admin Card */}
         <div className="mt-10 max-w-2xl w-full">
           <div className="relative overflow-hidden rounded-3xl border-2 border-[#090BC2] bg-gradient-to-b from-[#090BC2] to-[#080981] p-6 sm:p-9 text-white shadow-[0_20px_60px_-15px_rgba(9,11,194,0.35)]">
             {/* Background accents */}
             <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
             <div className="pointer-events-none absolute -left-16 -bottom-16 h-56 w-56 rounded-full bg-lemon/20 blur-2xl" />
 
-            <div className="relative z-10">
+            <div className="relative z-10 text-center sm:text-left">
               <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-lemon">
                 Essential Next Step
               </span>
 
               <h2 className="mt-4 text-[22px] sm:text-[27px] font-black tracking-tight leading-snug">
-                Join our Official WhatsApp Community
+                Message Our Admin on WhatsApp
               </h2>
 
               <p className="mt-2 text-[13px] sm:text-[14px] text-white/85 leading-relaxed">
-                Click below to join our student WhatsApp community group. This is where live class
-                links, lecture recordings, curriculum updates, and direct mentor support are shared!
+                Tap the button below to message our admin directly on WhatsApp with your payment
+                receipt. You will be verified and added to the official student cohort group
+                immediately!
               </p>
 
               {/* Prominent Action Button */}
               <div className="mt-6">
                 <a
-                  href={WHATSAPP_COMMUNITY_URL}
+                  href={assistantWaLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full flex items-center justify-center gap-3 rounded-xl bg-lemon py-4 px-6 text-[14px] sm:text-[15px] font-black text-[#080981] hover:brightness-105 hover:shadow-xl transition transform hover:-translate-y-0.5 text-center"
                 >
                   <WhatsAppIcon className="h-5 w-5 text-[#080981] shrink-0" />
-                  <span>Click Here to Join WhatsApp Community Group →</span>
+                  <span>Message Our Admin on WhatsApp →</span>
                 </a>
               </div>
 
               {/* Support note */}
-              <p className="mt-4 text-center text-[11px] text-white/70">
-                A confirmation email with this invite link has also been sent to{' '}
-                <span className="font-semibold text-white">{studentEmail || 'your email'}</span>.
+              <p className="mt-4 text-center text-[11px] text-white/75">
+                Admin WhatsApp: <span className="font-bold text-white">{ASSISTANT_PHONE}</span>
               </p>
             </div>
           </div>
         </div>
-
-          </>
-        )}
 
         {/* What Happens Next Section */}
         <div className="mt-10 max-w-2xl w-full grid gap-4 sm:grid-cols-2">
@@ -242,11 +199,11 @@ function WelcomeContent() {
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#090BC2]/10 text-[11px]">
                 1
               </span>
-              <span>Join WhatsApp Group</span>
+              <span>Message Our Admin</span>
             </div>
             <p className="mt-2 text-[12px] text-muted leading-relaxed">
-              Join the student WhatsApp community to introduce yourself, meet your cohort peers, and
-              connect with mentors.
+              Click on the WhatsApp button above to send your payment confirmation to our admin and
+              get added to the student cohort group.
             </p>
           </div>
 
@@ -271,8 +228,8 @@ function WelcomeContent() {
               <span>Software Setup Kit</span>
             </div>
             <p className="mt-2 text-[12px] text-muted leading-relaxed">
-              Get your laptop ready. We will share setup guides for modern AI agent development
-              tools and web app workflows.
+              Get your laptop ready. We will share setup guides for Flutter, Firebase, Stitch, and
+              modern AI agent development tools.
             </p>
           </div>
 
@@ -297,17 +254,17 @@ function WelcomeContent() {
               <p className="text-[10px] font-bold uppercase tracking-wider text-muted">
                 Registration Summary
               </p>
-              <h3 className="text-[16px] font-bold text-ink">Chat2Build 2-Week AI Bootcamp</h3>
+              <h3 className="text-[16px] font-bold text-ink">Chat2Build 4-Week AI Bootcamp</h3>
             </div>
-            <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-black text-emerald-800 uppercase">
-              {status === 'verified' ? 'Paid' : 'Pending'}
+            <span className="rounded-full bg-blue-50 border border-blue-200 px-2.5 py-1 text-[10px] font-black text-[#090BC2] uppercase">
+              {isPartial ? '70% Plan' : 'Full Plan'}
             </span>
           </div>
 
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-[11px]">
             <div>
               <p className="text-muted">Tuition</p>
-              <p className="font-bold text-ink mt-0.5">{BOOTCAMP_PRICE_LABEL} (one-time)</p>
+              <p className="font-bold text-ink mt-0.5">{tuitionLabel}</p>
             </div>
             <div>
               <p className="text-muted">Student Name</p>
@@ -322,14 +279,7 @@ function WelcomeContent() {
 
         {/* Direct Contact Support Link */}
         <p className="mt-8 text-center text-[12px] text-muted">
-          Need help with your registration or joining the group? Reach us directly at{' '}
-          <a
-            href="mailto:customersupport@chat2build.pro"
-            className="text-[#090BC2] font-semibold hover:underline"
-          >
-            customersupport@chat2build.pro
-          </a>{' '}
-          or message our assistant at{' '}
+          Need help with your registration or joining the group? Message our admin directly at{' '}
           <a
             href={assistantWaLink}
             target="_blank"

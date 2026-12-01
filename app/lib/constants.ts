@@ -8,9 +8,24 @@ export const WHATSAPP_COMMUNITY_URL =
 
 export const WHATSAPP_GROUP_URL = WHATSAPP_COMMUNITY_URL
 
-// Bootcamp pricing (one-time fee, paid via Bachs)
+// Bootcamp pricing (one-time fee or 70% deposit, paid via Bachs)
 export const BOOTCAMP_PRICE_NGN = 30000
 export const BOOTCAMP_PRICE_LABEL = '₦30,000'
+export const BOOTCAMP_PARTIAL_PRICE_NGN = 21000
+export const BOOTCAMP_PARTIAL_PRICE_LABEL = '₦21,000'
+export const BOOTCAMP_BALANCE_NGN = 9000
+export const BOOTCAMP_BALANCE_LABEL = '₦9,000'
+
+export type PaymentPlan = 'full' | '70%'
+
+export function normalizePaymentPlan(raw?: string | null): PaymentPlan {
+  if (!raw) return 'full'
+  const val = raw.trim().toLowerCase()
+  if (val === '70%' || val === '70' || val === 'partial' || val === 'deposit') {
+    return '70%'
+  }
+  return 'full'
+}
 
 // Mobile app store links (set in env). App Store shows "Coming soon" until set.
 export const PLAY_STORE_URL = process.env.NEXT_PUBLIC_PLAY_STORE_URL || ''

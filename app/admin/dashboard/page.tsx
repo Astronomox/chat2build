@@ -14,10 +14,13 @@ interface StudentRegistration {
   email: string
   phone_number: string
   amount: number
+  balance?: number
+  payment_plan?: 'full' | '70%' | string
   currency: string
   status: string
   checkout_id: string
   source?: string
+  program?: string
   isIncluded: boolean
   includedAt?: string | null
   includedBy?: string | null
@@ -112,6 +115,7 @@ export default function AdminDashboardPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [filterIncluded, setFilterIncluded] = useState<'all' | 'included' | 'pending'>('all')
   const [filterSource, setFilterSource] = useState<'all' | 'meta' | 'google' | 'x' | 'direct'>('all')
+  const [filterProgram, setFilterProgram] = useState<'mobile_app_dev' | 'web_dev'>('mobile_app_dev')
   const [activeTab, setActiveTab] = useState<'admissions' | 'curriculum'>('admissions')
 
   // Notification / Feedback banner
@@ -327,9 +331,27 @@ export default function AdminDashboardPage() {
     router.replace('/admin/login')
   }
 
+  // Program counts & registrations scoped to the active program (Mobile App first by default)
+  const programCounts = useMemo(() => {
+    let mobileApp = 0
+    let webDev = 0
+    registrations.forEach((r) => {
+      if ((r.program || 'web_dev') === 'mobile_app_dev') {
+        mobileApp++
+      } else {
+        webDev++
+      }
+    })
+    return { mobileApp, webDev }
+  }, [registrations])
+
+  const programRegistrations = useMemo(() => {
+    return registrations.filter((r) => (r.program || 'web_dev') === filterProgram)
+  }, [registrations, filterProgram])
+
   // Filtered registrations
   const filteredRegistrations = useMemo(() => {
-    return registrations.filter((reg) => {
+    return programRegistrations.filter((reg) => {
       const q = searchQuery.toLowerCase().trim()
       const matchesSearch =
         !q ||
@@ -341,8 +363,8 @@ export default function AdminDashboardPage() {
 
       if (!matchesSearch) return false
 
-      if (filterIncluded === 'included') return reg.isIncluded
-      if (filterIncluded === 'pending') return !reg.isIncluded
+      if (filterIncluded === 'included' && !reg.isIncluded) return false
+      if (filterIncluded === 'pending' && reg.isIncluded) return false
 
       if (filterSource !== 'all') {
         const s = normalizeSource(reg.source)
@@ -354,25 +376,25 @@ export default function AdminDashboardPage() {
 
       return true
     })
-  }, [registrations, searchQuery, filterIncluded, filterSource])
+  }, [programRegistrations, searchQuery, filterIncluded, filterSource])
 
-  // Summary statistics
+  // Summary statistics (scoped to selected program)
   const stats = useMemo(() => {
-    const total = registrations.length
-    const included = registrations.filter((r) => r.isIncluded).length
-    const slackSent = registrations.filter((r) => r.slackInviteSent).length
-    const totalRevenue = registrations.reduce((sum, r) => sum + (r.amount || 0), 0)
+    const total = programRegistrations.length
+    const included = programRegistrations.filter((r) => r.isIncluded).length
+    const slackSent = programRegistrations.filter((r) => r.slackInviteSent).length
+    const totalRevenue = programRegistrations.reduce((sum, r) => sum + (r.amount || 0), 0)
     return { total, included, slackSent, totalRevenue }
-  }, [registrations])
+  }, [programRegistrations])
 
-  // Campaign source analytics (Meta vs Google vs 𝕏 vs Direct)
+  // Campaign source analytics (Meta vs Google vs 𝕏 vs Direct) scoped to selected program
   const sourceStats = useMemo(() => {
     let meta = 0
     let google = 0
     let x = 0
     let direct = 0
 
-    registrations.forEach((r) => {
+    programRegistrations.forEach((r) => {
       const s = normalizeSource(r.source)
       if (s === 'x') {
         x++
@@ -385,7 +407,7 @@ export default function AdminDashboardPage() {
       }
     })
 
-    const total = registrations.length
+    const total = programRegistrations.length
     const maxVal = Math.max(meta, google, x, direct, 1)
     const metaPct = total > 0 ? Math.round((meta / total) * 100) : 0
     const googlePct = total > 0 ? Math.round((google / total) * 100) : 0
@@ -393,7 +415,7 @@ export default function AdminDashboardPage() {
     const directPct = total > 0 ? Math.max(0, 100 - metaPct - googlePct - xPct) : 0
 
     return { meta, google, x, direct, total, maxVal, metaPct, googlePct, xPct, directPct }
-  }, [registrations])
+  }, [programRegistrations])
 
   if (loading) {
     return (
@@ -607,6 +629,68 @@ export default function AdminDashboardPage() {
           <CurriculumManager />
         ) : (
           <>
+            {/* Program Cohort Switcher: Mobile App Dev (Default) vs Former Web Dev Students */}
+            <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-line bg-white p-3.5 sm:p-4 shadow-xs">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-muted">Active Cohort Program</p>
+                <h2 className="text-[15px] sm:text-[16px] font-black text-ink mt-0.5">
+                  {filterProgram === 'mobile_app_dev'
+                    ? 'Mobile App Dev Bootcamp (Current Cohort)'
+                    : 'Web Dev Bootcamp (Former Cohort)'}
+                </h2>
+              </div>
+              <div className="inline-flex rounded-xl bg-slate-100 p-1 self-start sm:self-auto" role="tablist" aria-label="Program Cohort">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={filterProgram === 'mobile_app_dev'}
+                  onClick={() => {
+                    setFilterProgram('mobile_app_dev')
+                    setFilterSource('all')
+                    setFilterIncluded('all')
+                  }}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-[11px] font-black transition cursor-pointer ${
+                    filterProgram === 'mobile_app_dev'
+                      ? 'bg-[#090BC2] text-white shadow-xs'
+                      : 'text-slate-600 hover:text-ink'
+                  }`}
+                >
+                  <span>Mobile App Dev</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded text-[10px] ${
+                      filterProgram === 'mobile_app_dev' ? 'bg-white/20 text-white' : 'bg-white text-slate-700'
+                    }`}
+                  >
+                    {programCounts.mobileApp}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={filterProgram === 'web_dev'}
+                  onClick={() => {
+                    setFilterProgram('web_dev')
+                    setFilterSource('all')
+                    setFilterIncluded('all')
+                  }}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-[11px] font-black transition cursor-pointer ${
+                    filterProgram === 'web_dev'
+                      ? 'bg-[#090BC2] text-white shadow-xs'
+                      : 'text-slate-600 hover:text-ink'
+                  }`}
+                >
+                  <span>Web Dev (Former)</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded text-[10px] ${
+                      filterProgram === 'web_dev' ? 'bg-white/20 text-white' : 'bg-white text-slate-700'
+                    }`}
+                  >
+                    {programCounts.webDev}
+                  </span>
+                </button>
+              </div>
+            </div>
+
             {/* Stats Grid */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
           <div className="soft-card p-4 sm:p-5 border border-line bg-white shadow-xs">
@@ -1089,13 +1173,19 @@ export default function AdminDashboardPage() {
         <div className="soft-card overflow-hidden border border-line bg-white shadow-card rounded-2xl">
           <div className="p-4 sm:p-5 border-b border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-[17px] sm:text-[18px] font-black text-ink">Registered Bootcamp Students</h2>
+              <h2 className="text-[17px] sm:text-[18px] font-black text-ink">
+                {filterProgram === 'mobile_app_dev'
+                  ? 'Registered Mobile App Students'
+                  : 'Former Web Dev Students'}
+              </h2>
               <p className="text-[11px] text-muted mt-0.5">
-                Confirmed payments verified on Next.js server side with Bachs.
+                {filterProgram === 'mobile_app_dev'
+                  ? 'Students tagged with program: mobile_app_dev (Full & 70% payments).'
+                  : 'Previous cohort students from the Web Development Bootcamp.'}
               </p>
             </div>
             <span className="text-[11px] font-bold text-muted">
-              Showing {filteredRegistrations.length} of {registrations.length} students
+              Showing {filteredRegistrations.length} of {programRegistrations.length} students
             </span>
           </div>
 
@@ -1192,9 +1282,22 @@ export default function AdminDashboardPage() {
 
                           {/* Payment & Ref */}
                           <td className="py-4 px-4">
-                            <div className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-black text-emerald-700">
-                              <span>✓</span>
-                              <span>{student.amount ? `₦${student.amount.toLocaleString()} ${student.currency || 'NGN'}` : '100% Free'}</span>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <div className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-black text-emerald-700">
+                                <span>✓</span>
+                                <span>{student.amount ? `₦${student.amount.toLocaleString()} ${student.currency || 'NGN'}` : '100% Free'}</span>
+                              </div>
+                              {student.amount > 0 && (
+                                <span
+                                  className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-black uppercase ${
+                                    student.payment_plan === '70%'
+                                      ? 'bg-amber-50 border-amber-200 text-amber-700'
+                                      : 'bg-blue-50 border-blue-200 text-[#090BC2]'
+                                  }`}
+                                >
+                                  {student.payment_plan === '70%' ? '70%' : 'Full'}
+                                </span>
+                              )}
                             </div>
                             <div className="mt-1 font-mono text-[10px] text-muted truncate max-w-[140px]" title={student.checkout_id}>
                               {student.checkout_id}
@@ -1335,9 +1438,22 @@ export default function AdminDashboardPage() {
                             {student.email}
                           </a>
                         </div>
-                        <span className="shrink-0 inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-black text-emerald-700">
-                          {student.amount ? `₦${student.amount.toLocaleString()}` : '100% Free'}
-                        </span>
+                        <div className="shrink-0 flex items-center gap-1">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-black text-emerald-700">
+                            {student.amount ? `₦${student.amount.toLocaleString()}` : '100% Free'}
+                          </span>
+                          {student.amount > 0 && (
+                            <span
+                              className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[9px] font-black uppercase ${
+                                student.payment_plan === '70%'
+                                  ? 'bg-amber-50 border-amber-200 text-amber-700'
+                                  : 'bg-blue-50 border-blue-200 text-[#090BC2]'
+                              }`}
+                            >
+                              {student.payment_plan === '70%' ? '70%' : 'Full'}
+                            </span>
+                          )}
+                        </div>
                       </div>
 
                       {/* Middle Row: Phone & Quick Actions */}
