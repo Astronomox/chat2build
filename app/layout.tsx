@@ -8,11 +8,11 @@ import { Analytics } from '@vercel/analytics/next'
 const joan = Joan({ subsets: ['latin'], weight: '400', variable: '--font-joan' })
 const montserrat = Montserrat({ subsets: ['latin'], variable: '--font-montserrat' })
 
-const siteUrl = 'https://chat2build.pro' // replace with your real domain
+const siteUrl = 'https://chat2build.pro'
 const siteName = 'Chat2Build'
-const title = 'Chat2Build — Build Your First Web App with AI (2-Week Bootcamp)'
+const title = 'Chat2Build — Build Your First Mobile App with AI (4-Week Bootcamp)'
 const description =
-  'A 2-week intensive bootcamp for non-programmers: use AI to design, build, and deploy production-ready web applications with zero prior coding experience. Commences November 22, 2026.'
+  'A 4-week hands-on bootcamp for beginners: design, build with Flutter, test, and publish real Android & iOS mobile apps to Google Play Store and Apple App Store using AI — zero coding experience required. Commences December 07, 2026.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -23,18 +23,19 @@ export const metadata: Metadata = {
   description,
   applicationName: siteName,
   keywords: [
-    'AI web app development bootcamp',
-    'build web app with AI',
+    'AI mobile app development bootcamp',
+    'build mobile app with AI',
+    'Flutter AI bootcamp',
+    'publish app on Google Play Store',
+    'publish app on Apple App Store',
     'vibe coding bootcamp',
-    'learn Next.js and Firebase',
-    'web app development for beginners',
-    'no-code to code web apps',
-    'deploy web app to custom domain',
-    'AI-assisted coding',
-    'web development for non-programmers',
-    'Git and GitHub for beginners',
+    'learn Flutter and Firebase with AI',
+    'mobile app development for beginners',
+    'no-code to code mobile apps',
+    'AI-assisted mobile app development',
+    'Chat2Build bootcamp',
   ],
-  authors: [{ name: siteName }],
+  authors: [{ name: siteName, url: siteUrl }],
   creator: siteName,
   publisher: siteName,
   category: 'education',
@@ -43,21 +44,25 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    url: '/',
+    url: siteUrl,
     siteName,
     title,
     description,
     locale: 'en_US',
-    // Add app/opengraph-image.png (1200x630) and Next.js wires it up automatically,
-    // or uncomment this to point to a file in /public:
-    images: [{ url: '/logo.png', width: 1200, height: 630, alt: 'Chat2Build — Build your first mobile app with AI' }],
+    images: [
+      {
+        url: '/opengraph-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Chat2Build — Build Your First Mobile App with AI (4-Week Bootcamp)',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title,
     description,
-    // creator: '@yourhandle',
-    images: ['/logo.png'],
+    images: ['/opengraph-image.png'],
   },
   robots: {
     index: true,
@@ -70,8 +75,15 @@ export const metadata: Metadata = {
       'max-video-preview': -1,
     },
   },
-  icons: { icon: '/favicon.ico', apple: '/apple-touch-icon.png' },
-  verification: { google: 'your-search-console-token' },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '32x32' },
+      { url: '/icon.png', sizes: '256x256', type: 'image/png' },
+      { url: '/logo.jpg', type: 'image/jpeg' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
 }
 
 export const viewport: Viewport = {
@@ -88,8 +100,7 @@ const jsonLd = {
       '@id': `${siteUrl}/#organization`,
       name: siteName,
       url: siteUrl,
-      logo: `${siteUrl}/logo.png`,
-      // sameAs: ['https://x.com/...', 'https://www.instagram.com/...'],
+      logo: `${siteUrl}/logo.jpg`,
     },
     {
       '@type': 'WebSite',
@@ -102,25 +113,30 @@ const jsonLd = {
     },
     {
       '@type': 'Course',
-      '@id': `${siteUrl}/`,
-      name: 'Chat2Build: AI Web App Development Bootcamp',
+      '@id': `${siteUrl}/#course`,
+      name: 'Chat2Build: 4-Week AI Mobile App Development Bootcamp',
       description:
-        'A 2-week intensive bootcamp teaching non-programmers how to build, test, and deploy production-ready web applications using AI: ideation, UI design, Git and GitHub, Stitch, Firebase, SEO, and live cloud deployment.',
+        'A 4-week intensive bootcamp teaching non-programmers how to design, build with Flutter, debug, and publish real Android & iOS mobile applications using AI agents, Stitch, and Firebase.',
       url: siteUrl,
       provider: { '@id': `${siteUrl}/#organization` },
       educationalLevel: 'Beginner',
       inLanguage: 'en',
       teaches: [
-        'Turning an idea into a web app (ideation and MVP thinking)',
-        'UI/UX design and wireframing with Stitch',
-        'Version control with Git and GitHub',
-        'Firebase authentication, database, and storage',
-        'AI-assisted coding and debugging with modern AI agents',
-        'SEO optimization and web analytics setup',
-        'Deploying live to production with custom domains',
+        'Mobile app ideation, user flows, and MVP scoping with AI',
+        'High-fidelity mobile UI/UX design with Stitch',
+        'Cross-platform Android & iOS app development with Flutter',
+        'Firebase authentication, database, and backend integration',
+        'Debugging AI-generated code and testing on real mobile devices',
+        'Publishing live on Google Play Store and Apple App Store submission guide',
       ],
-      timeRequired: 'P2W',
-      numberOfCredits: undefined,
+      timeRequired: 'P4W',
+      offers: {
+        '@type': 'Offer',
+        price: '20.00',
+        priceCurrency: 'USD',
+        availability: 'https://schema.org/InStock',
+        url: `${siteUrl}/registration`,
+      },
     },
   ],
 }
@@ -140,8 +156,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               n.callMethod.apply(n,arguments):n.queue.push(arguments)};
               if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
               n.queue=[];t=b.createElement(e);t.async=!0;
-              t.src=v;s=b.getElementsByTagName(e)[0];
-              s.parentNode.insertBefore(t,s)}(window, document,'script',
+              t.src=v;s.parentNode.insertBefore(t,s)}(window, document,'script',
               'https://connect.facebook.net/en_US/fbevents.js');
               fbq('init', '909577362243988');
               fbq('track', 'PageView');
