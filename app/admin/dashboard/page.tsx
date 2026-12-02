@@ -1285,7 +1285,13 @@ export default function AdminDashboardPage() {
                             <div className="flex flex-wrap items-center gap-1.5">
                               <div className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-black text-emerald-700">
                                 <span>✓</span>
-                                <span>{student.amount ? `₦${student.amount.toLocaleString()} ${student.currency || 'NGN'}` : '100% Free'}</span>
+                                <span>
+                                  {student.amount
+                                    ? student.currency === 'USD'
+                                      ? `$${student.amount.toLocaleString(undefined, { minimumFractionDigits: student.amount % 1 ? 2 : 0, maximumFractionDigits: 2 })} USD`
+                                      : `₦${student.amount.toLocaleString()} ${student.currency || 'NGN'}`
+                                    : '100% Free'}
+                                </span>
                               </div>
                               {student.amount > 0 && (
                                 <span
@@ -1440,7 +1446,11 @@ export default function AdminDashboardPage() {
                         </div>
                         <div className="shrink-0 flex items-center gap-1">
                           <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-black text-emerald-700">
-                            {student.amount ? `₦${student.amount.toLocaleString()}` : '100% Free'}
+                            {student.amount
+                              ? student.currency === 'USD'
+                                ? `$${student.amount.toLocaleString(undefined, { minimumFractionDigits: student.amount % 1 ? 2 : 0, maximumFractionDigits: 2 })}`
+                                : `₦${student.amount.toLocaleString()}`
+                              : '100% Free'}
                           </span>
                           {student.amount > 0 && (
                             <span

@@ -93,7 +93,7 @@ function WelcomeContent() {
     ? `${BOOTCAMP_PARTIAL_PRICE_LABEL} (70% deposit)`
     : `${BOOTCAMP_PRICE_LABEL} (full payment)`
 
-  const assistantChatText = `Hi Chat2Build Admin! My name is ${studentName}. I just paid (${isPartial ? '70% - ₦21,000' : 'Full - ₦30,000'}) for the Chat2Build 4-Week Mobile App Bootcamp.${studentEmail ? ` Email: ${studentEmail}.` : ''}${checkoutId ? ` Ref: ${checkoutId}` : ''}`
+  const assistantChatText = `Hi Chat2Build Admin! My name is ${studentName}. I just paid (${isPartial ? '70% - $15.40' : 'Full - $22'}) for the Chat2Build 4-Week Mobile App Bootcamp.${studentEmail ? ` Email: ${studentEmail}.` : ''}${checkoutId ? ` Ref: ${checkoutId}` : ''}`
   const assistantWaLink = `https://wa.me/${ASSISTANT_DIGITS}?text=${encodeURIComponent(
     assistantChatText
   )}`

@@ -132,7 +132,7 @@ const jsonLd = {
       timeRequired: 'P4W',
       offers: {
         '@type': 'Offer',
-        price: '20.00',
+        price: '22.00',
         priceCurrency: 'USD',
         availability: 'https://schema.org/InStock',
         url: `${siteUrl}/registration`,

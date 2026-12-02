@@ -380,7 +380,7 @@ const benefits = [
   'Direct 1-on-1 code debugging support',
   'Live classes and recorded videos on the Chat2Build website',
   'Access to official WhatsApp community of builders & mentors',
-  'Flexible payment: Pay full (₦30,000) or start with 70% (₦21,000)',
+  'Flexible payment: Pay full ($22) or start with 70% ($15.40) — auto-converted to your local currency',
   'Active 24/7 Support tutor to guide you through the program',
   'Join over 260 builders in our community',
 ]

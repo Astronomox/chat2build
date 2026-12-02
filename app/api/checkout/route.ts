@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
     const payload: Record<string, any> = {
       pricing: {
         currency: 'USD',
-        amount: `${amountUsd}.00`,
+        amount: amountUsd.toFixed(2),
       },
       customer: {
         name: name.trim(),
@@ -90,8 +90,8 @@ export async function POST(req: NextRequest) {
         program: 'mobile_app_dev',
         payment_plan: paymentPlan,
         currency: 'USD',
-        amount_usd: String(amountUsd),
-        balance_usd: String(balanceUsd),
+        amount_usd: amountUsd.toFixed(2),
+        balance_usd: balanceUsd.toFixed(2),
         amount_ngn: String(amountNgn),
         balance_ngn: String(balanceNgn),
         student_name: name.trim(),

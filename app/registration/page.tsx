@@ -24,7 +24,7 @@ const perks = [
   'Live classes and recorded videos on the Chat2Build website',
   'Access to private student builder community & official WhatsApp group',
   'Lifetime access to recorded classes and curriculum updates',
-  'Flexible payment: Pay Full (₦30,000) or Pay 70% (₦21,000)',
+  'Flexible payment: Pay Full ($22) or Pay 70% ($15.40) — relative in all currencies',
 ]
 
 function RegistrationContent() {

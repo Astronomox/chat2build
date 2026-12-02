@@ -8,21 +8,21 @@ export const WHATSAPP_COMMUNITY_URL =
 
 export const WHATSAPP_GROUP_URL = WHATSAPP_COMMUNITY_URL
 
-// Bootcamp pricing (one-time fee or 70% deposit, billed in USD on Bachs for global + African adaptive pricing)
-export const BOOTCAMP_PRICE_NGN = 30000
-export const BOOTCAMP_PRICE_LABEL = '₦30,000'
-export const BOOTCAMP_PARTIAL_PRICE_NGN = 21000
-export const BOOTCAMP_PARTIAL_PRICE_LABEL = '₦21,000'
-export const BOOTCAMP_BALANCE_NGN = 9000
-export const BOOTCAMP_BALANCE_LABEL = '₦9,000'
+// Bootcamp pricing capped at $22 USD for everybody (relative in all currencies via Bachs Adaptive Pricing)
+export const BOOTCAMP_PRICE_USD = 22
+export const BOOTCAMP_PRICE_USD_LABEL = '$22'
+export const BOOTCAMP_PARTIAL_PRICE_USD = 15.4
+export const BOOTCAMP_PARTIAL_PRICE_USD_LABEL = '$15.40'
+export const BOOTCAMP_BALANCE_USD = 6.6
+export const BOOTCAMP_BALANCE_USD_LABEL = '$6.60'
 
-// Corresponding USD amounts ($20 Full / $14 for 70% / $6 balance)
-export const BOOTCAMP_PRICE_USD = 20
-export const BOOTCAMP_PRICE_USD_LABEL = '$20'
-export const BOOTCAMP_PARTIAL_PRICE_USD = 14
-export const BOOTCAMP_PARTIAL_PRICE_USD_LABEL = '$14'
-export const BOOTCAMP_BALANCE_USD = 6
-export const BOOTCAMP_BALANCE_USD_LABEL = '$6'
+// Display labels & NGN fallback constants
+export const BOOTCAMP_PRICE_NGN = 33000
+export const BOOTCAMP_PRICE_LABEL = '$22'
+export const BOOTCAMP_PARTIAL_PRICE_NGN = 23100
+export const BOOTCAMP_PARTIAL_PRICE_LABEL = '$15.40'
+export const BOOTCAMP_BALANCE_NGN = 9900
+export const BOOTCAMP_BALANCE_LABEL = '$6.60'
 
 export type PaymentPlan = 'full' | '70%'
 
